@@ -21,4 +21,4 @@
  */
 
 #define CANNA_MAJOR_MINOR 3008
-#define CANNA_PATCH_LEVEL ""
+#define CANNA_PATCH_LEVEL "p1"

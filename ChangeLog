@@ -1,4 +1,10 @@
 2026-11-30 AIDA Shinra <shinra@j10n.org>
+	* Canna 3.8p1 release.
+	* CHANGES.jp: updated for 3.8p1
+	* configure.ac: bump to 3.8p1
+	* canna/patchlevel.h: ditto
+
+2026-11-30 AIDA Shinra <shinra@j10n.org>
 	* lib/canna/*: don't redefine wchar_t; directly use cannawc instead
 
 2026-09-27 AIDA Shinra <shinra@j10n.org>
