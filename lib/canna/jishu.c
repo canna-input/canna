@@ -24,13 +24,6 @@
 #include "canna.h"
 #include <ctype.h>
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 static void setInhibitInformation(yomiContext);
 static void jishuAdjustRome(uiContext), jishuAdjustRome(uiContext);
@@ -136,16 +129,16 @@ setInhibitInformation(yomiContext yc)
 }
 
 int
-extractJishuString(yomiContext yc, wchar_t *s, wchar_t *e, wchar_t **sr, wchar_t **er)
+extractJishuString(yomiContext yc, cannawc *s, cannawc *e, cannawc **sr, cannawc **er)
 {
-  wchar_t *ss = s;
+  cannawc *ss = s;
   int jishulen, len, revlen;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
-  wchar_t xxxx[1024], yyyy[1024];
+  cannawc xxxx[1024], yyyy[1024];
 #else
-  wchar_t *xxxx, *yyyy;
-  xxxx = (wchar_t *)malloc(sizeof(wchar_t) * 1024);
-  yyyy = (wchar_t *)malloc(sizeof(wchar_t) * 1024);
+  cannawc *xxxx, *yyyy;
+  xxxx = (cannawc *)malloc(sizeof(cannawc) * 1024);
+  yyyy = (cannawc *)malloc(sizeof(cannawc) * 1024);
   if (!xxxx || !yyyy) {
     if (xxxx) {
       (void)free((char *)xxxx);
@@ -170,7 +163,7 @@ extractJishuString(yomiContext yc, wchar_t *s, wchar_t *e, wchar_t **sr, wchar_t
        yc->jishu_kc == JISHU_HAN_KATA ||
        yc->jishu_kc == JISHU_HIRA)) {
     int i, j, m, n, t, r;
-    wchar_t *p = yyyy;
+    cannawc *p = yyyy;
     for (i = yc->cmark ; i < yc->jishu_kEndp ;) {
       if (yc->kAttr[i] & STAYROMAJI) {
 	j = i++;
@@ -219,7 +212,7 @@ extractJishuString(yomiContext yc, wchar_t *s, wchar_t *e, wchar_t **sr, wchar_t
 	  yc->jishu_case == CANNA_JISHU_LOWER ||
 	  yc->jishu_case == CANNA_JISHU_CAPITALIZE) {
 	int i, head = 1;
-	wchar_t *p = yc->romaji_buffer;
+	cannawc *p = yc->romaji_buffer;
 
 	for (i = yc->rmark ; i < yc->jishu_rEndp ; i++) {
 	  xxxx[i - yc->rmark] =
@@ -259,7 +252,7 @@ extractJishuString(yomiContext yc, wchar_t *s, wchar_t *e, wchar_t **sr, wchar_t
 	  yc->jishu_case == CANNA_JISHU_LOWER ||
 	  yc->jishu_case == CANNA_JISHU_CAPITALIZE) {
 	int i, head = 1;
-	wchar_t *p = yc->romaji_buffer + yc->rmark;
+	cannawc *p = yc->romaji_buffer + yc->rmark;
 
 	for (i = 0 ; i < revlen && s < e ; i++) {
 	  *s++ =
@@ -336,7 +329,7 @@ extractJishuString(yomiContext yc, wchar_t *s, wchar_t *e, wchar_t **sr, wchar_t
     }
 
   if (s < e) {
-    *s = (wchar_t)0;
+    *s = (cannawc)0;
   }
 #ifdef USE_MALLOC_FOR_BIG_ARRAY
   (void)free((char *)xxxx);
@@ -939,13 +932,5 @@ JishuKanjiHenkanONothing(uiContext d)
 {
   return exitJishuAndDoSomething(d, CANNA_FN_HenkanOrNothing);
 }
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/
 
 #include "jishumap.h"

@@ -27,13 +27,6 @@
 #define HEXPROMPT "\245\263\241\274\245\311: "
 #define HEXPROMPTLEN  5 /* "コード: " の長さは5バイト */
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 static int quitHex(uiContext, int, mode_context);
 
@@ -48,7 +41,7 @@ hexEveryTimeCatch(uiContext d, int retval, mode_context env)
      /* ARGSUSED */
 {
   yomiContext yc = (yomiContext)d->modec;
-  static wchar_t buf[256];
+  static cannawc buf[256];
   /* ??? このようなバッファをいろいろな部分で持つのは好ましくないので、
      uiContext にまとめて持って共有して使った方が良い */
   int codelen = d->kanji_status_return->length;
@@ -126,7 +119,7 @@ hexMode(uiContext d, int major_mode)
 {
   yomiContext yc;
 
-  yc = GetKanjiString(d, (wchar_t *)NULL, 0,
+  yc = GetKanjiString(d, (cannawc *)NULL, 0,
 		      CANNA_ONLY_HEX,
 		      (int)CANNA_YOMI_CHGMODE_INHIBITTED,
 		      (int)CANNA_YOMI_END_IF_KAKUTEI,
@@ -160,11 +153,3 @@ HexMode(uiContext d)
 }
 
 #endif /* NO_EXTEND_MENU */
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/

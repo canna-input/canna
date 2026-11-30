@@ -24,13 +24,6 @@
 #include	<errno.h>
 #include 	"canna.h"
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 #if !defined(NO_EXTEND_MENU)
 static int dicTourokuDo(uiContext),
@@ -69,10 +62,10 @@ static int tblflag;
 
 #define SONOTA       HINSHI1_SZ - 1
 
-static wchar_t *hinshitbl1[HINSHI1_SZ];
-static wchar_t *hinshitbl2[HINSHI2_SZ];
+static cannawc *hinshitbl1[HINSHI1_SZ];
+static cannawc *hinshitbl2[HINSHI2_SZ];
 
-static wchar_t *b1, *b2;
+static cannawc *b1, *b2;
 
 int
 initHinshiTable(void)
@@ -126,7 +119,7 @@ clearTourokuContext(tourokuContext p)
   p->katsuyou = 0;
   p->workDic2 = (deldicinfo *)0;
   p->workDic3 = (deldicinfo *)0;
-  p->udic = (wchar_t **)0;
+  p->udic = (cannawc **)0;
   p->delContext = 0;
 
   return(0);
@@ -203,7 +196,7 @@ uuTTangoEveryTimeCatch(uiContext d, int retval, mode_context env)
 {
   tourokuContext tc = (tourokuContext)env;
   int len, echoLen, revPos;
-  wchar_t tmpbuf[ROMEBUFSIZE];
+  cannawc tmpbuf[ROMEBUFSIZE];
   /* BIGARRAY */
 
   retval = d->nbytes = 0;
@@ -226,7 +219,7 @@ uuTTangoEveryTimeCatch(uiContext d, int retval, mode_context env)
   }
 
   WStrncpy(tmpbuf, d->kanji_status_return->echoStr, echoLen);
-  tmpbuf[echoLen] = (wchar_t)'\0';
+  tmpbuf[echoLen] = (cannawc)'\0';
 
   WStrcpy(d->genbuf, b1);
   WStrcat(d->genbuf, tmpbuf);
@@ -270,7 +263,7 @@ uuTTangoExitCatch(uiContext d, int retval, mode_context env)
   tc = (tourokuContext)d->modec;
 
   WStrncpy(tc->tango_buffer, d->buffer_return, retval);
-  tc->tango_buffer[retval] = (wchar_t)'\0';
+  tc->tango_buffer[retval] = (cannawc)'\0';
   tc->tango_len = retval;
 
   return(dicTourokuYomi(d));
@@ -294,7 +287,7 @@ uuT2TangoEveryTimeCatch(uiContext d, int retval, mode_context env)
 {
   yomiContext nyc;
   int echoLen, pos, offset;
-  wchar_t tmpbuf[ROMEBUFSIZE];
+  cannawc tmpbuf[ROMEBUFSIZE];
   /* BIGARRAY */
 
   nyc = (yomiContext)env;
@@ -356,7 +349,7 @@ uuT2TangoExitCatch(uiContext d, int retval, mode_context nyc)
   yc = (yomiContext)d->modec;
   d->nbytes = retval = yc->kEndp;
   WStrncpy(d->buffer_return, yc->kana_buffer, retval);
-  d->buffer_return[retval] = (wchar_t)'\0';
+  d->buffer_return[retval] = (cannawc)'\0';
 
   RomajiClearYomi(d);
   popYomiMode(d);
@@ -389,7 +382,7 @@ uuTMakeDicYesCatch(uiContext d, int retval, mode_context env)
 {
   int err = 0, perr = 0;
   tourokuContext tc;
-  wchar_t **dp;
+  cannawc **dp;
 
   popCallback(d); /* yesNo をポップ */
 
@@ -477,18 +470,18 @@ uuTMakeDicNoCatch(uiContext d, int retval, mode_context env)
 /*
   ユーザ辞書でマウントされているものを取り出す処理
  */
-wchar_t **
+cannawc **
 getUserDicName(uiContext d)
 /* ARGSUSED */
 {
   int nmudic; /* マウントされているユーザ辞書の数 */
   struct dicname *p;
-  wchar_t **tourokup, **tp;
+  cannawc **tourokup, **tp;
 
   if(defaultContext < 0) {
     if((KanjiInit() < 0) || (defaultContext < 0)) {
       jrKanjiError = KanjiInitError();
-      return (wchar_t **)0;
+      return (cannawc **)0;
     }
   }
 
@@ -499,8 +492,8 @@ getUserDicName(uiContext d)
   }
 
   /* return BUFFER の alloc */
-  if ((tourokup = (wchar_t **)calloc(nmudic + 2, sizeof(wchar_t *)))
-                                                  == (wchar_t **)NULL) {
+  if ((tourokup = (cannawc **)calloc(nmudic + 2, sizeof(cannawc *)))
+                                                  == (cannawc **)NULL) {
     /* + 2 なのは 1 個増える可能性があるのと打ち止めマークをいれるため */
 #ifndef CODED_MESSAGE
     jrKanjiError = "malloc (getUserDicName) できませんでした";
@@ -508,7 +501,7 @@ getUserDicName(uiContext d)
     jrKanjiError = "malloc (getUserDicName) \244\307\244\255\244\336\244\273"
 	"\244\363\244\307\244\267\244\277";
 #endif
-    return (wchar_t **)0;
+    return (cannawc **)0;
   }
 
   for (tp = tourokup + nmudic, p = kanjidicnames ; p ; p = p->next) {
@@ -516,9 +509,9 @@ getUserDicName(uiContext d)
       *--tp = WString(p->name);
     }
   }
-  tourokup[nmudic] = (wchar_t *)0;
+  tourokup[nmudic] = (cannawc *)0;
 
-  return (wchar_t **)tourokup;
+  return (cannawc **)tourokup;
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -557,7 +550,7 @@ static int
 dicTourokuDo(uiContext d)
 {
   tourokuContext tc;
-  wchar_t **up;
+  cannawc **up;
 
   d->status = 0;
 
@@ -568,7 +561,7 @@ dicTourokuDo(uiContext d)
 
   if (getTourokuContext(d) < 0) {
     if (up) {
-      wchar_t **p = up;
+      cannawc **p = up;
 
       for ( ; *p; p++) {
         WSfree(*p);
@@ -619,7 +612,7 @@ checkUsrDic(uiContext d)
   tourokuContext tc = (tourokuContext)d->modec;
   coreContext ync;
   struct dicname *u;
-  wchar_t xxxx[512];
+  cannawc xxxx[512];
   /* BIGARRAY */
 
   u = findUsrDic();
@@ -674,7 +667,7 @@ dicTourokuTango(uiContext d, canna_callback_t quitfunc)
   yomiContext yc, yc2;
   int retval = 0;
 
-  yc = GetKanjiString(d, (wchar_t *)0, 0,
+  yc = GetKanjiString(d, (cannawc *)0, 0,
 		      CANNA_NOTHING_RESTRICTED,
 		      (int)CANNA_YOMI_CHGMODE_INHIBITTED,
 		      (int)CANNA_YOMI_END_IF_KAKUTEI,
@@ -687,7 +680,7 @@ dicTourokuTango(uiContext d, canna_callback_t quitfunc)
     currentModeInfo(d);
     return NoMoreMemory();
   }
-  yc2 = GetKanjiString(d, (wchar_t *)0, 0,
+  yc2 = GetKanjiString(d, (cannawc *)0, 0,
 		      CANNA_NOTHING_RESTRICTED,
 		      (int)CANNA_YOMI_CHGMODE_INHIBITTED,
 		      (int)!CANNA_YOMI_END_IF_KAKUTEI,
@@ -737,7 +730,7 @@ uuTYomiEveryTimeCatch(uiContext d, int retval, mode_context env)
 {
   tourokuContext tc = (tourokuContext)env;
   int len, echoLen, revPos;
-  wchar_t tmpbuf[ROMEBUFSIZE];
+  cannawc tmpbuf[ROMEBUFSIZE];
 
   retval = d->nbytes = 0;
 
@@ -761,7 +754,7 @@ uuTYomiEveryTimeCatch(uiContext d, int retval, mode_context env)
                                            /* 読み */
   WStrncpy(d->genbuf + revPos, tmpbuf, echoLen);
   len = echoLen + revPos;
-  d->genbuf[len++] = (wchar_t) ']';
+  d->genbuf[len++] = (cannawc) ']';
   WStrcpy(d->genbuf + len, tc->genbuf);
   len += WStrlen(tc->genbuf);
   tc->genbuf[0] = 0;
@@ -795,7 +788,7 @@ uuTYomiExitCatch(uiContext d, int retval, mode_context env)
   tc = (tourokuContext)d->modec;
 
   WStrncpy(tc->yomi_buffer, d->buffer_return, retval);
-  tc->yomi_buffer[retval] = (wchar_t)'\0';
+  tc->yomi_buffer[retval] = (cannawc)'\0';
   tc->yomi_len = retval;
 
   return(dicTourokuHinshi(d));
@@ -843,7 +836,7 @@ dicTourokuYomiDo(uiContext d, canna_callback_t quitfunc)
                          /* 単語を入力してください */
   }
 
-  yc = GetKanjiString(d, (wchar_t *)0, 0,
+  yc = GetKanjiString(d, (cannawc *)0, 0,
 		      CANNA_NOTHING_RESTRICTED,
 		      (int)CANNA_YOMI_CHGMODE_INHIBITTED,
 		      (int)CANNA_YOMI_END_IF_KAKUTEI,
@@ -1000,7 +993,7 @@ dicTourokuHinshi(uiContext d)
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 int
-dicTourokuControl(uiContext d, wchar_t *tango, canna_callback_t quitfunc)
+dicTourokuControl(uiContext d, cannawc *tango, canna_callback_t quitfunc)
 {
   tourokuContext tc;
 
@@ -1028,11 +1021,3 @@ dicTourokuControl(uiContext d, wchar_t *tango, canna_callback_t quitfunc)
   return(dicTourokuYomiDo(d, quitfunc));
 }
 #endif /* NO_EXTEND_MENU */
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/

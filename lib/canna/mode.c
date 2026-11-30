@@ -24,16 +24,9 @@
 #include "canna.h"
 #include <canna/mfdef.h>
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
-static wchar_t numMode[2];
-static wchar_t *bad = (wchar_t *)0;
+static cannawc numMode[2];
+static cannawc *bad = (cannawc *)0;
 struct ModeNameRecs ModeNames[CANNA_MODE_MAX_IMAGINARY_MODE];
 
 static
@@ -85,7 +78,7 @@ _sModeNames[CANNA_MODE_MAX_IMAGINARY_MODE] = {
   };
 
 
-static wchar_t * _ModeNames[CANNA_MODE_MAX_IMAGINARY_MODE];
+static cannawc * _ModeNames[CANNA_MODE_MAX_IMAGINARY_MODE];
 
 #define findExtraMode(mnum) \
  FindExtraFunc((mnum) - CANNA_MODE_MAX_IMAGINARY_MODE + CANNA_FN_MAX_FUNC)
@@ -111,7 +104,7 @@ findExtraKanjiMode(int mnum)
 }
 
 
-static wchar_t *
+static cannawc *
 modestr(int mid)
 {
   if (mid < CANNA_MODE_MAX_IMAGINARY_MODE) {
@@ -123,7 +116,7 @@ modestr(int mid)
       return ep->display_name;
     }
   }
-  return (wchar_t *)0;
+  return (cannawc *)0;
 }
 
 void
@@ -136,13 +129,13 @@ currentModeInfo(uiContext d)
   }
 
   if (howToReturnModeInfo == ModeInfoStyleIsString) {
-    wchar_t *modename, *gmodename;
+    cannawc *modename, *gmodename;
     if (cc->minorMode != d->minorMode) {
       modename = modestr(cc->minorMode);
       gmodename = modestr(d->minorMode);
       d->majorMode = cc->majorMode;
       d->minorMode = cc->minorMode;
-      if (modename && (gmodename == (wchar_t *)NULL ||
+      if (modename && (gmodename == (cannawc *)NULL ||
 		       WStrcmp(modename, gmodename))) {
 	d->kanji_status_return->mode = modename;
 	d->kanji_status_return->info |= KanjiModeInfo;
@@ -153,8 +146,8 @@ currentModeInfo(uiContext d)
     if (cc->majorMode != d->majorMode) {
       d->majorMode = cc->majorMode;
       d->minorMode = cc->minorMode;
-      numMode[0] = (wchar_t)('@' + cc->majorMode);
-      numMode[1] = (wchar_t) 0;
+      numMode[0] = (cannawc)('@' + cc->majorMode);
+      numMode[1] = (cannawc) 0;
       d->kanji_status_return->info |= KanjiModeInfo;
       d->kanji_status_return->mode = numMode;
     }
@@ -265,17 +258,17 @@ HenkanNyuryokuMode(uiContext d)
   EmptyBaseModeInfo(d, yc);
 
   if(yc->rCurs)
-    return RomajiFlushYomi(d, (wchar_t *)0, 0); /* これは暫定的 */
+    return RomajiFlushYomi(d, (cannawc *)0, 0); /* これは暫定的 */
 
   d->kanji_status_return->length = 0;
   return 0;
 }
 
 int
-queryMode(uiContext d, wchar_t *arg)
+queryMode(uiContext d, cannawc *arg)
 {
   coreContext cc = (coreContext)d->modec;
-  wchar_t *mode_str = (wchar_t *)0;
+  cannawc *mode_str = (cannawc *)0;
   extraFunc *ep;
 
   switch (howToReturnModeInfo) {
@@ -293,7 +286,7 @@ queryMode(uiContext d, wchar_t *arg)
     if (!mode_str) {
       int ii;
       for (ii = 0; ii < 4; ii++, arg++) {
-	*arg = (wchar_t)'\0';
+	*arg = (cannawc)'\0';
       }
     }
     else {
@@ -340,9 +333,9 @@ queryMode(uiContext d, wchar_t *arg)
       arg[2] = res;
     }
   case ModeInfoStyleIsExtendedNumeric:
-    arg[1] = (wchar_t)('@' + (int)cc->minorMode);
+    arg[1] = (cannawc)('@' + (int)cc->minorMode);
   case ModeInfoStyleIsNumeric:
-    arg[0] = (wchar_t)('@' + (int)cc->majorMode);
+    arg[0] = (cannawc)('@' + (int)cc->majorMode);
     break;
   default:
     return(-1);
@@ -376,7 +369,7 @@ changeModeName(int modeid, char *str)
       }
       else {
 	ModeNames[modeid].alloc = 0;
-	ModeNames[modeid].name = (wchar_t *)0;
+	ModeNames[modeid].name = (cannawc *)0;
       }
     }
     else if (modeid < (CANNA_MODE_MAX_IMAGINARY_MODE + nothermodes)) {
@@ -389,7 +382,7 @@ changeModeName(int modeid, char *str)
 	  ep->display_name = WString(str);
 	}
 	else {
-	  ep->display_name = (wchar_t *)0;
+	  ep->display_name = (cannawc *)0;
 	}
       }
       else {
@@ -401,11 +394,3 @@ changeModeName(int modeid, char *str)
   return -1;
 }
 
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/

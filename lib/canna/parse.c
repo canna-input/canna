@@ -26,14 +26,6 @@
 #include <stdio.h>
 #include <fcntl.h>
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
-
 
 #define BUF_LEN 1024
 
@@ -359,11 +351,3 @@ DISPLAY_to_hostname(char *name, char *buf, int bufsize)
     }
   }
 }
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/

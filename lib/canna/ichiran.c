@@ -24,14 +24,6 @@
 #include	<errno.h>
 #include	"canna.h"
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
-
 
 static void clearIchiranContext(ichiranContext);
 static int IchiranKakutei(uiContext);
@@ -47,7 +39,7 @@ static char *sbango =
   "\241\241\243\346";
      /* １　２　３　４　５　６　７　８　９　ａ　ｂ　ｃ　ｄ　ｅ　ｆ */
                                                 /* 候補行の候補番号の文字列 */
-static wchar_t *bango;
+static cannawc *bango;
 
 /*  "1.","　2.","　3.","　4.","　5.","　6.","　7.","　8.","　9.",*/
 static char  *sbango2[] = {
@@ -55,11 +47,11 @@ static char  *sbango2[] = {
   "\241\2416","\241\2417","\241\2418","\241\2419",
   };
 
-static wchar_t *bango2[ICHISIZE];
+static cannawc *bango2[ICHISIZE];
 
 static char *skuuhaku = "\241\241"; 
 			/* 　 */
-static wchar_t *kuuhaku;
+static cannawc *kuuhaku;
 
 int
 initIchiran(void)
@@ -136,7 +128,7 @@ void
 makeGlineStatus(uiContext d)
 {
   ichiranContext ic = (ichiranContext)d->modec;
-  wchar_t *p;
+  cannawc *p;
   char str[16];
   int i, cur;
 
@@ -155,7 +147,7 @@ makeGlineStatus(uiContext d)
     p = ic->glineifp[ic->kouhoifp[*(ic->curIkouho)].khretsu].gldata +
       ic->kouhoifp[*(ic->curIkouho)].khpoint;
     for (i = 0;
-         *p != *kuuhaku && *p != ((wchar_t)' ') && *p != ((wchar_t)0)
+         *p != *kuuhaku && *p != ((cannawc)' ') && *p != ((cannawc)0)
 	 && i < ic->glineifp[ic->kouhoifp[*(ic->curIkouho)].khretsu].gllen;
 	 i++) {
       p++;
@@ -277,7 +269,7 @@ freeIchiranBuf(ichiranContext ic)
 }
 
 void
-freeGetIchiranList(wchar_t **buf)
+freeGetIchiranList(cannawc **buf)
 {
   /* 候補一覧表示行用のエリアをフリーする */
   if(buf) {
@@ -304,22 +296,22 @@ popIchiranMode(uiContext d)
 
 static int makeKouhoIchiran(uiContext, int, int, int, int);
 
-wchar_t **
+cannawc **
 getIchiranList(int context, int *nelem, int *currentkouho)
 {
-  wchar_t *work, *wptr, **bptr, **buf;
+  cannawc *work, *wptr, **bptr, **buf;
   RkStat st;
   int i;
 
   /* RkwGetKanjiList で得る、すべての候補のための領域を得る */
-  if ((work = (wchar_t *)malloc(ROMEBUFSIZE * sizeof(wchar_t)))
-                                               == (wchar_t *)NULL) {
+  if ((work = (cannawc *)malloc(ROMEBUFSIZE * sizeof(cannawc)))
+                                               == (cannawc *)NULL) {
 #ifndef CODED_MESSAGE
     jrKanjiError = "malloc (getIchiranList) できませんでした";
 #else
     jrKanjiError = "malloc (getIchiranList) \244\307\244\255\244\336\244\273\244\363\244\307\244\267\244\277";
 #endif
-    return (wchar_t **)NULL;
+    return (cannawc **)NULL;
   }
 
   /* すべての候補を得る。
@@ -330,12 +322,12 @@ getIchiranList(int context, int *nelem, int *currentkouho)
 	"\244\336\244\267\244\277";
                    /* すべての候補の取り出しに失敗しました */
     free(work);
-    return (wchar_t **)NULL;
+    return (cannawc **)NULL;
   }
 
 #ifdef	INHIBIT_DUPLICATION
   if (*nelem == 3) {
-    wchar_t *w1, *w2, *w3;
+    cannawc *w1, *w2, *w3;
 
     w1 = work;
     w2 = w1 + WStrlen(w1);
@@ -350,13 +342,13 @@ getIchiranList(int context, int *nelem, int *currentkouho)
 #endif	/* INHIBIT_DUPLICATION */
 
   /* makeKouhoIchiran()に渡すデータ */
-  if((buf = (wchar_t **)calloc
-      (*nelem + 1, sizeof(wchar_t *))) == (wchar_t **)NULL) {
+  if((buf = (cannawc **)calloc
+      (*nelem + 1, sizeof(cannawc *))) == (cannawc **)NULL) {
     jrKanjiError = "malloc (getIchiranList) \244\307\244\255\244\336\244\273"
 	"\244\363\244\307\244\267\244\277";
                                             /* できませんでした */
     free(work);
-    return (wchar_t **)NULL;
+    return (cannawc **)NULL;
   }
   for(wptr = work, bptr = buf, i = 0; *wptr && i++ < *nelem; bptr++) {
     *bptr = wptr;
@@ -364,7 +356,7 @@ getIchiranList(int context, int *nelem, int *currentkouho)
       /* EMPTY */
       ;
   }
-  *bptr = (wchar_t *)0;
+  *bptr = (cannawc *)0;
 
   if(RkwGetStat(context, &st) == -1) {
     jrKanjiError = "\245\271\245\306\245\244\245\277\245\271\244\362\274\350"
@@ -373,7 +365,7 @@ getIchiranList(int context, int *nelem, int *currentkouho)
                    /* ステイタスを取り出せませんでした */
     free(work);
     free(buf);
-    return (wchar_t **)NULL;
+    return (cannawc **)NULL;
   }
   *currentkouho = st.candnum; /* カレント候補は何番目？ */
 
@@ -410,7 +402,7 @@ newIchiranContext(void)
  */
 
 int
-selectOne(uiContext d, wchar_t **buf, int *ck, int nelem, int bangomax,
+selectOne(uiContext d, cannawc **buf, int *ck, int nelem, int bangomax,
 	  unsigned inhibit, int currentkouho, int allowcallback,
 	  canna_callback_t everyTimeCallback, canna_callback_t exitCallback,
 	  canna_callback_t quitCallback, canna_callback_t auxCallback)
@@ -418,7 +410,7 @@ selectOne(uiContext d, wchar_t **buf, int *ck, int nelem, int bangomax,
   ichiranContext ic;
 
   if (allowcallback != WITHOUT_LIST_CALLBACK &&
-      d->list_func == (int (*)(char *, int, wchar_t **, int, int *))0) {
+      d->list_func == (int (*)(char *, int, cannawc **, int, int *))0) {
     allowcallback = WITHOUT_LIST_CALLBACK;
   }
 
@@ -504,7 +496,7 @@ allocIchiranBuf(uiContext d)
 
   /* サイズの分と番号の分の領域を得る*/
   size = ic->nIkouho * (d->ncolumns + 1) * WCHARSIZE; /* えいやっ */
-  if((ic->glinebufp = (wchar_t *)malloc(size)) ==  (wchar_t *)NULL) {
+  if((ic->glinebufp = (cannawc *)malloc(size)) ==  (cannawc *)NULL) {
     jrKanjiError = "malloc (allocIchiranBuf) \244\307\244\255\244\336\244\273"
 	"\244\363\244\307\244\267\244\277";
                                              /* できませんでした */
@@ -546,7 +538,7 @@ static int
 makeKouhoIchiran(uiContext d, int nelem, int bangomax, int inhibit, int currentkouho)
 {
   ichiranContext ic = (ichiranContext)d->modec;
-  wchar_t **kkptr, *kptr, *gptr, *svgptr;
+  cannawc **kkptr, *kptr, *gptr, *svgptr;
   int           ko, lnko, cn = 0, svcn, line = 0, dn = 0, svdn;
   int netwidth;
 
@@ -572,7 +564,7 @@ makeKouhoIchiran(uiContext d, int nelem, int bangomax, int inhibit, int currentk
   /* glineinfoとkouhoinfoを作る */
   /* 
    ＊glineinfo＊
-      int glkosu   : int glhead     : int gllen  : wchar_t *gldata
+      int glkosu   : int glhead     : int gllen  : cannawc *gldata
       １行の候補数 : 先頭候補が     : １行の長さ : 候補一覧行の文字列
                    : 何番目の候補か :
    -------------------------------------------------------------------------
@@ -580,7 +572,7 @@ makeKouhoIchiran(uiContext d, int nelem, int bangomax, int inhibit, int currentk
    1 | 4           : 6              : 16         : １臣２寝３伸４芯
 
     ＊kouhoinfo＊
-      int khretsu  : int khpoint  : wchar_t *khdata
+      int khretsu  : int khpoint  : cannawc *khdata
       なん列目に   : 行の先頭から : 候補の文字列
       ある候補か   : 何バイト目か :
    -------------------------------------------------------------------------
@@ -684,11 +676,11 @@ makeKouhoIchiran(uiContext d, int nelem, int bangomax, int inhibit, int currentk
   /* 最後にNULLを入れる */
   ic->kouhoifp[ko].khretsu = 0;
   ic->kouhoifp[ko].khpoint = 0;
-  ic->kouhoifp[ko].khdata  = (wchar_t *)NULL;
+  ic->kouhoifp[ko].khdata  = (cannawc *)NULL;
   ic->glineifp[line].glkosu  = 0;
   ic->glineifp[line].glhead  = 0;
   ic->glineifp[line].gllen   = 0;
-  ic->glineifp[line].gldata  = (wchar_t *)NULL;
+  ic->glineifp[line].gldata  = (cannawc *)NULL;
 
 #if defined(DEBUG)
   if (iroha_debug) {
@@ -782,11 +774,11 @@ IchiranQuit(uiContext d)
       d->list_func) {
     if (ic->flags & ICHIRAN_NEXT_EXIT) {
       d->list_func(d->client_data,
-                     CANNA_LIST_Select, (wchar_t **)0, 0, (int *)0);
+                     CANNA_LIST_Select, (cannawc **)0, 0, (int *)0);
     }
     else {
       d->list_func(d->client_data,
-                     CANNA_LIST_Quit, (wchar_t **)0, 0, (int *)0);
+                     CANNA_LIST_Quit, (cannawc **)0, 0, (int *)0);
     }
   }
   
@@ -809,7 +801,7 @@ IchiranNop(uiContext d)
 
   if ((ic->flags & ICHIRAN_ALLOW_CALLBACK) && d->list_func) {
     (*d->list_func)
-      (d->client_data, CANNA_LIST_Query, (wchar_t **)0, 0, (int *)0);
+      (d->client_data, CANNA_LIST_Query, (cannawc **)0, 0, (int *)0);
   }
 
   /* currentModeInfo でモード情報が必ず返るようにダミーのモードを入れておく */
@@ -886,7 +878,7 @@ IchiranForwardKouho(uiContext d)
     int res;
     
     res = (*d->list_func)
-      (d->client_data, CANNA_LIST_Forward, (wchar_t **)0, 0, (int *)0);
+      (d->client_data, CANNA_LIST_Forward, (cannawc **)0, 0, (int *)0);
     if (res) {
       return 0;
     }
@@ -939,7 +931,7 @@ IchiranBackwardKouho(uiContext d)
       d->list_func) {
     int res;
     res = (*d->list_func)
-      (d->client_data, CANNA_LIST_Backward, (wchar_t **)0, 0, (int *)0);
+      (d->client_data, CANNA_LIST_Backward, (cannawc **)0, 0, (int *)0);
     if (res) {
       return 0;
     }
@@ -991,7 +983,7 @@ IchiranConvert(uiContext d)
 
   if (ic->flags & ICHIRAN_ALLOW_CALLBACK && d->list_func) {
     (*d->list_func)
-      (d->client_data, CANNA_LIST_Convert, (wchar_t **)0, 0, (int *)0);
+      (d->client_data, CANNA_LIST_Convert, (cannawc **)0, 0, (int *)0);
     return 0;
   }
   else {
@@ -1016,7 +1008,7 @@ IchiranPreviousKouhoretsu(uiContext d)
       d->list_func) {
     int res;
     res = (*d->list_func)
-      (d->client_data, CANNA_LIST_Prev, (wchar_t **)0, 0, (int *)0);
+      (d->client_data, CANNA_LIST_Prev, (cannawc **)0, 0, (int *)0);
     if (res) {
       return 0;
     }
@@ -1093,7 +1085,7 @@ IchiranNextKouhoretsu(uiContext d)
       d->list_func) {
     int res;
     res = (*d->list_func)
-      (d->client_data, CANNA_LIST_Next, (wchar_t **)0, 0, (int *)0);
+      (d->client_data, CANNA_LIST_Next, (cannawc **)0, 0, (int *)0);
     if (res) {
       return 0;
     }
@@ -1133,7 +1125,7 @@ IchiranNextPage(uiContext d)
       d->list_func) {
     int res;
     res = (*d->list_func)
-      (d->client_data, CANNA_LIST_PageDown, (wchar_t **)0, 0, (int *)0);
+      (d->client_data, CANNA_LIST_PageDown, (cannawc **)0, 0, (int *)0);
     if (res) {
       return 0;
     }
@@ -1163,7 +1155,7 @@ IchiranPreviousPage(uiContext d)
       d->list_func) {
     int res;
     res = (*d->list_func)
-      (d->client_data, CANNA_LIST_PageUp, (wchar_t **)0, 0, (int *)0);
+      (d->client_data, CANNA_LIST_PageUp, (cannawc **)0, 0, (int *)0);
     if (res) {
       return 0;
     }
@@ -1230,7 +1222,7 @@ IchiranBeginningOfKouho(uiContext d)
       d->list_func) {
     int res;
     res = (*d->list_func)
-      (d->client_data, CANNA_LIST_BeginningOfLine, (wchar_t **)0, 0,(int *)0);
+      (d->client_data, CANNA_LIST_BeginningOfLine, (cannawc **)0, 0,(int *)0);
     if (res) {
       return 0;
     }
@@ -1269,7 +1261,7 @@ IchiranEndOfKouho(uiContext d)
       d->list_func) {
     int res;
     res = (*d->list_func)
-      (d->client_data, CANNA_LIST_EndOfLine, (wchar_t **)0, 0, (int *)0);
+      (d->client_data, CANNA_LIST_EndOfLine, (cannawc **)0, 0, (int *)0);
     if (res) {
       return 0;
     }
@@ -1339,7 +1331,7 @@ IchiranBangoKouho(uiContext d)
 #ifdef CANNA_LIST_Insert /* 絶対定義されているんだけどね */
     if (ic->flags & ICHIRAN_ALLOW_CALLBACK && d->list_func) {
       int res = (*d->list_func) /* list_func を呼び出す */
-	(d->client_data, CANNA_LIST_Insert, (wchar_t **)0, d->ch, (int *)0);
+	(d->client_data, CANNA_LIST_Insert, (cannawc **)0, d->ch, (int *)0);
       if (res) { /* d->ch がアプリケーション側で処理された */
 	if (res == CANNA_FN_FunctionalInsert) {
 	  zflag = 1; /* 0 じゃなければいい */
@@ -1440,16 +1432,16 @@ IchiranKakutei(uiContext d)
 {
   ichiranContext ic = (ichiranContext)d->modec;
   int retval = 0;
-  wchar_t *kakuteiStrings;
+  cannawc *kakuteiStrings;
 
   if ((ic->flags & ICHIRAN_ALLOW_CALLBACK) && d->list_func) {
     if (ic->flags & ICHIRAN_STAY_LONG) {
       d->list_func(d->client_data,
-                     CANNA_LIST_Query, (wchar_t **)0, 0, (int *)0);
+                     CANNA_LIST_Query, (cannawc **)0, 0, (int *)0);
     }
     else {
       d->list_func(d->client_data,
-                     CANNA_LIST_Select, (wchar_t **)0, 0, (int *)0);
+                     CANNA_LIST_Select, (cannawc **)0, 0, (int *)0);
     }
   }
 
@@ -1625,13 +1617,5 @@ IchiranCaseRotateForward(uiContext d)
 {
   return IchiranQuitThenDo(d, CANNA_FN_CaseRotate);
 }
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/
 
 #include	"ichiranmap.h"

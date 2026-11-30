@@ -31,19 +31,11 @@
 #include <sys/times.h>
 #endif
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
-
 
 #define DICERRORMESGLEN 78
 
-static int doYomiHenkan(uiContext, int, wchar_t *, yomiContext);
-static yomiContext tanbunToYomi(uiContext, tanContext, wchar_t *);
+static int doYomiHenkan(uiContext, int, cannawc *, yomiContext);
+static yomiContext tanbunToYomi(uiContext, tanContext, cannawc *);
 static void tanbunCommitYomi(uiContext, tanContext, yomiContext);
 
 static char dictmp[DICERRORMESGLEN];
@@ -474,15 +466,15 @@ freeTanContext(tanContext tan)
   free((char *)tan);
 }
 
-static wchar_t *
-DUpwstr(wchar_t *w, int l)
+static cannawc *
+DUpwstr(cannawc *w, int l)
 {
-  wchar_t *res;
+  cannawc *res;
 
-  res = (wchar_t *)malloc((l + 1) * sizeof(wchar_t));
+  res = (cannawc *)malloc((l + 1) * sizeof(cannawc));
   if (res) {
     WStrncpy(res, w, l);
-    res[l] = (wchar_t)0;
+    res[l] = (cannawc)0;
   }
   return res;
 }
@@ -567,9 +559,9 @@ doTanConvertTb(uiContext d, yomiContext yc)
   tanContext st = (tanContext)NULL, et = (tanContext)NULL;
   BYTE *p, *q, *r;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
-  wchar_t xxx[ROMEBUFSIZE];
+  cannawc xxx[ROMEBUFSIZE];
 #else
-  wchar_t *xxx = (wchar_t *)malloc(sizeof(wchar_t) * ROMEBUFSIZE);
+  cannawc *xxx = (cannawc *)malloc(sizeof(cannawc) * ROMEBUFSIZE);
   if (!xxx) {
     return ret;
   }
@@ -722,9 +714,9 @@ doTanBubunMuhenkan(uiContext d, yomiContext yc)
   tanContext tan, prevLeft = yc->left, prevRight = yc->right;
   BYTE *p, *q, *r;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
-  wchar_t xxx[ROMEBUFSIZE];
+  cannawc xxx[ROMEBUFSIZE];
 #else
-  wchar_t *xxx = (wchar_t *)malloc(sizeof(wchar_t) * ROMEBUFSIZE);
+  cannawc *xxx = (cannawc *)malloc(sizeof(cannawc) * ROMEBUFSIZE);
   if (!xxx) {
     return ret;
   }
@@ -954,7 +946,7 @@ YomiBubunKakutei(uiContext d)
 	    if (tan->roma) {
 	      tan->rAttr = DUpattr(yc->rAttr, yc->rCurs);
 	      if (tan->rAttr) {
-		wchar_t *sb = d->buffer_return, *eb = sb + d->n_buffer;
+		cannawc *sb = d->buffer_return, *eb = sb + d->n_buffer;
 
 		tan->left = yc->left;
 		tan->right = (tanContext)yc;
@@ -1031,7 +1023,7 @@ newFilledYomiContext(mode_context next, KanjiMode prev)
 {
   yomiContext yc;
 
-  yc = newYomiContext((wchar_t *)NULL, 0, /* 結果は格納しない */
+  yc = newYomiContext((cannawc *)NULL, 0, /* 結果は格納しない */
 		      CANNA_NOTHING_RESTRICTED,
 		      (int)!CANNA_YOMI_CHGMODE_INHIBITTED,
 		      (int)!CANNA_YOMI_END_IF_KAKUTEI,
@@ -1086,7 +1078,7 @@ mergeYomiContext(yomiContext yc)
  */
 
 static yomiContext
-tanbunToYomi(uiContext d, tanContext tan, wchar_t *kanji)
+tanbunToYomi(uiContext d, tanContext tan, cannawc *kanji)
 {
   yomiContext yc;
 
@@ -1152,7 +1144,7 @@ TbBubunMuhenkan(uiContext d)
   tanContext tan = (tanContext)d->modec;
   yomiContext yc;
 
-  yc = tanbunToYomi(d, tan, (wchar_t *)NULL);
+  yc = tanbunToYomi(d, tan, (cannawc *)NULL);
   if (yc) {
     tanbunCommitYomi(d, tan, yc);
     currentModeInfo(d);
@@ -1205,7 +1197,7 @@ prepareHenkanMode(uiContext d)
 }
 
 int
-doHenkan(uiContext d, int len, wchar_t *kanji)
+doHenkan(uiContext d, int len, cannawc *kanji)
 {
   /* よみを漢字に変換する */
   if(doYomiHenkan(d, len, kanji, (yomiContext)d->modec) == NG) {
@@ -1233,7 +1225,7 @@ doHenkan(uiContext d, int len, wchar_t *kanji)
  * 戻り値	正常終了時 0	異常終了時 -1
  */
 static int
-doYomiHenkan(uiContext d, int len, wchar_t *kanji, yomiContext yc)
+doYomiHenkan(uiContext d, int len, cannawc *kanji, yomiContext yc)
 {
   unsigned int mode;
 
@@ -1292,7 +1284,7 @@ doYomiHenkan(uiContext d, int len, wchar_t *kanji, yomiContext yc)
 	if (len < 0) {
 	  return kanakanError(d);
 	}
-	d->genbuf[len] = (wchar_t)'\0';
+	d->genbuf[len] = (cannawc)'\0';
 	if (!WStrcmp(kanji, d->genbuf)) {
 	  break;
 	}
@@ -1485,10 +1477,10 @@ enterTanHenkanMode(uiContext d, int fnum)
 {
   tanContext tan = (tanContext)d->modec;
   yomiContext yc;
-  wchar_t *prevkanji;
+  cannawc *prevkanji;
 
   prevkanji = tan->kanji;
-  tan->kanji = (wchar_t *)0;
+  tan->kanji = (cannawc *)0;
 
   yc = tanbunToYomi(d, tan, prevkanji);
   free((char *)prevkanji);
@@ -1873,9 +1865,9 @@ TanDeletePrevious(uiContext d)
   yomiContext yc = (yomiContext)d->modec;
   int i, j, l = -1, ret = 0;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
-  wchar_t tmpbuf[ROMEBUFSIZE];
+  cannawc tmpbuf[ROMEBUFSIZE];
 #else
-  wchar_t *tmpbuf = (wchar_t *)malloc(sizeof(wchar_t) * ROMEBUFSIZE);
+  cannawc *tmpbuf = (cannawc *)malloc(sizeof(cannawc) * ROMEBUFSIZE);
   if (!tmpbuf) {
     return ret;
   }
@@ -1929,7 +1921,7 @@ doTanKakutei(uiContext d, yomiContext yc)
 {
   if ((yc->generalFlags & CANNA_YOMI_CHIKUJI_MODE) &&
       (yc->cStartp < yc->kEndp)) {
-    (void)RomajiFlushYomi(d, (wchar_t *)0, 0);
+    (void)RomajiFlushYomi(d, (cannawc *)0, 0);
   }
 
   return 0;
@@ -1948,19 +1940,19 @@ finishTanKakutei(uiContext d)
   /* BIGARRAY */
   if (RengoGakushu && hc->nbunsetsu > 1) { /* 連語学習をしようかなぁ */
     RkLex  lex[2][RENGOBUFSIZE];
-    wchar_t yomi[2][RENGOBUFSIZE];
-    wchar_t kanji[2][RENGOBUFSIZE];
-    wchar_t word[1024], *w;
+    cannawc yomi[2][RENGOBUFSIZE];
+    cannawc kanji[2][RENGOBUFSIZE];
+    cannawc word[1024], *w;
     unsigned char xxxx[ROMEBUFSIZE];
     int    nword[2], wlen;
 
-    *(w = word) = (wchar_t) '\0';
+    *(w = word) = (cannawc) '\0';
     wlen = 1024;
 
     RkwGoTo(hc->context, 0);
     nword[0] = RkwGetLex(hc->context, lex[0], RENGOBUFSIZE);
     yomi[0][0] =
-      (wchar_t) '\0'; /* yomi[current][0]の真理値 ≡ RkwGetYomiしたか */
+      (cannawc) '\0'; /* yomi[current][0]の真理値 ≡ RkwGetYomiしたか */
 
     for (i = 1 ; i < hc->nbunsetsu ; i++) {
       int current, previous, mighter;
@@ -1976,7 +1968,7 @@ finishTanKakutei(uiContext d)
 
       if (nword[previous] == 1) {
 	nword[current] = RkwGetLex(hc->context, lex[current], RENGOBUFSIZE);
-	yomi[current][0] = (wchar_t) '\0';
+	yomi[current][0] = (cannawc) '\0';
 	if (((lex[previous][0].ylen <= 3 && lex[previous][0].klen == 1) ||
 	     (lex[current][0].ylen <= 3 && lex[current][0].klen == 1)) &&
 	    (lex[current][0].rownum < R_K5 ||
@@ -1993,12 +1985,12 @@ finishTanKakutei(uiContext d)
 	  WStrncpy(yomi[previous] + lex[previous][0].ylen,
 		   yomi[current], lex[current][0].ylen);
 	  yomi[previous][lex[previous][0].ylen + lex[current][0].ylen] =
-	    (wchar_t) '\0';
+	    (cannawc) '\0';
 
 	  WStrncpy(kanji[previous] + lex[previous][0].klen,
 		   kanji[current], lex[current][0].klen);
 	  kanji[previous][lex[previous][0].klen + lex[current][0].klen] =
-	    (wchar_t) '\0';
+	    (cannawc) '\0';
 
 #ifdef NAGASADEBUNPOUWOKIMEYOU
 	  if (lex[previous][0].klen >= lex[current][0].klen) {
@@ -2016,7 +2008,7 @@ finishTanKakutei(uiContext d)
 		 lex[mighter][0].colnum);
 	  MBstowcs(w + WStrlen(w), xxxx, wlen - WStrlen(w));
 	  WStrcat(w, kanji[previous]);
-	  wlen -= (WStrlen(w) + 1); w += WStrlen(w) + 1; *w = (wchar_t) '\0';
+	  wlen -= (WStrlen(w) + 1); w += WStrlen(w) + 1; *w = (cannawc) '\0';
 	}
       }
     }
@@ -2175,7 +2167,7 @@ doTbResize(uiContext d, yomiContext yc, int n)
   }
   yc->minorMode = CANNA_MODE_TankouhoMode;
   yc->kouhoCount = 0;
-  if (doHenkan(d, len + n, (wchar_t *)0) < 0) {
+  if (doHenkan(d, len + n, (cannawc *)0) < 0) {
     makeGLineMessageFromString(d, jrKanjiError);
     makeYomiReturnStruct(d);
     currentModeInfo(d);
@@ -2267,7 +2259,7 @@ int
 TanPrintBunpou(uiContext d)
 {
   yomiContext yc = (yomiContext)d->modec;
-  static wchar_t mesg[512]; /* static! */
+  static cannawc mesg[512]; /* static! */
 
   if (yc->id != YOMI_CONTEXT) {
     return enterTanHenkanMode(d, CANNA_FN_ConvertAsHex);
@@ -2297,7 +2289,7 @@ TanPrintBunpou(uiContext d)
   }
 #endif
 
-  if (RkwGetHinshi(yc->context, mesg, sizeof(mesg) / sizeof(wchar_t)) < 0) {
+  if (RkwGetHinshi(yc->context, mesg, sizeof(mesg) / sizeof(cannawc)) < 0) {
     jrKanjiError = "\311\312\273\354\276\360\312\363\244\362\274\350\244\352"
 	"\275\320\244\273\244\336\244\273\244\363\244\307\244\267\244\277";
                    /* 品詞情報を取り出せませんでした */
@@ -2324,7 +2316,7 @@ TanPrintTime(uiContext d)
 {
   /* BIGARRAY */
   unsgined char tmpbuf[1024];
-  static wchar_t buf[256];
+  static cannawc buf[256];
   yomiContext yc = (yomiContext)d->modec;
 
   ycc->kouhoCount = 0;
@@ -2538,7 +2530,7 @@ TbChooseChar(uiContext d, int head)
     tan->kanji[0] = tan->kanji[len - 1];
   }
   tan->yomi[0] = tan->roma[0] = tan->kanji[0];
-  tan->yomi[1] = tan->roma[1] = tan->kanji[1] = (wchar_t)0;
+  tan->yomi[1] = tan->roma[1] = tan->kanji[1] = (cannawc)0;
   tan->rAttr[0] = SENTOU;
   tan->kAttr[0] = SENTOU | HENKANSUMI;
   tan->rAttr[1] = tan->kAttr[1] = SENTOU;
@@ -2553,16 +2545,16 @@ TanChooseChar(uiContext d, int head)
   int retval, len;
   yomiContext yc = (yomiContext)d->modec;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
-  wchar_t xxx[ROMEBUFSIZE];
+  cannawc xxx[ROMEBUFSIZE];
 #else
-  wchar_t *xxx;
+  cannawc *xxx;
 #endif
 
   if (yc->id != YOMI_CONTEXT) {
     return TbChooseChar(d, head);
   }
 #ifdef USE_MALLOC_FOR_BIG_ARRAY
-  xxx = (wchar_t *)malloc(sizeof(wchar_t) * ROMEBUFSIZE);
+  xxx = (cannawc *)malloc(sizeof(cannawc) * ROMEBUFSIZE);
   if (!xxx) {
     return 0;
   }
@@ -2616,11 +2608,3 @@ TanChooseTailChar(uiContext d)
 }
 
 #include	"tanmap.h"
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/

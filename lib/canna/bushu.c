@@ -24,13 +24,6 @@
 #include	<errno.h>
 #include "canna.h"
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 static int bushuHenkan(uiContext, int, int, int, canna_callback_t);
 static int makeBushuIchiranQuit(uiContext, int);
@@ -201,8 +194,8 @@ char *bushu_skey[] =
 
 #define	BUSHU_CNT	(sizeof(bushu_schar)/sizeof(char *))
 
-static wchar_t *bushu_char[BUSHU_CNT];
-static wchar_t *bushu_key[BUSHU_CNT];
+static cannawc *bushu_char[BUSHU_CNT];
+static cannawc *bushu_key[BUSHU_CNT];
 
 int
 initBushuTable(void)
@@ -377,7 +370,7 @@ vBushuIchiranQuitCatch(uiContext d, int retval, mode_context env)
 {
   popCallback(d); /* 一覧をポップ */
 
-  if (((forichiranContext)env)->allkouho != (wchar_t **)bushu_char) {
+  if (((forichiranContext)env)->allkouho != (cannawc **)bushu_char) {
     /* bushu_char は static の配列だから free してはいけない。
        こう言うのってなんか汚いなあ */
     freeGetIchiranList(((forichiranContext)env)->allkouho);
@@ -474,7 +467,7 @@ bushuQuitCatch(uiContext d, int retval, mode_context env)
 {
   popCallback(d); /* 一覧をポップ */
 
-  if (((forichiranContext)env)->allkouho != (wchar_t **)bushu_char) {
+  if (((forichiranContext)env)->allkouho != (cannawc **)bushu_char) {
     /* bushu_char は static の配列だから free してはいけない。
        こう言うのってなんか汚いなあ */
     freeGetIchiranList(((forichiranContext)env)->allkouho);
@@ -497,7 +490,7 @@ convBushuQuitCatch(uiContext d, int retval, mode_context env)
 {
   popCallback(d); /* 一覧をポップ */
 
-  if (((forichiranContext)env)->allkouho != (wchar_t **)bushu_char) {
+  if (((forichiranContext)env)->allkouho != (cannawc **)bushu_char) {
     /* bushu_char は static の配列だから free してはいけない。
        こう言うのってなんか汚いなあ */
     freeGetIchiranList(((forichiranContext)env)->allkouho);
@@ -561,7 +554,7 @@ ConvertAsBushu(uiContext d)
  * 読みを部首辞書から部首変換する
  */
 static int
-bushuBgnBun(RkStat *st, wchar_t *yomi, int length)
+bushuBgnBun(RkStat *st, cannawc *yomi, int length)
 {
   int nbunsetsu;
 
@@ -611,13 +604,13 @@ bushuHenkan(uiContext d, int flag, int ext, int cur, int (*quitfunc)(uiContext, 
   forichiranContext fc;
   ichiranContext ic;
   unsigned inhibit = 0;
-  wchar_t *yomi, **allBushuCands;
+  cannawc *yomi, **allBushuCands;
   RkStat	st;
   int nelem, currentkouho, nbunsetsu, length, retval = 0;
   
 
   if(flag) {
-    yomi = (wchar_t *)bushu_key[cur];
+    yomi = (cannawc *)bushu_key[cur];
     length = WStrlen(yomi);
     d->curbushu = (short)cur;
   } else {
@@ -763,11 +756,3 @@ makeBushuIchiranQuit(uiContext d, int flag)
   return(0);
 }
 
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/

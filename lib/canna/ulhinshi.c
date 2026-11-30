@@ -24,13 +24,6 @@
 #include <errno.h>
 #include "canna.h"
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 #ifndef NO_EXTEND_MENU
 static int tourokuYes(uiContext),
@@ -139,7 +132,7 @@ static char *e_message[] = {
 };
 
 #define message_num (sizeof(e_message) / sizeof(char *))
-static wchar_t *message[message_num];
+static cannawc *message[message_num];
 
 #ifndef CODED_MESSAGE
 static char sgyouA[] = "かがさたなばまらわ";
@@ -167,11 +160,11 @@ static char sgyouU[] = "\244\257\244\260\244\271\244\304\244\314\244\326\244\340
 #define RAGYOU 7
 #define WAGYOU 8
 
-static wchar_t *gyouA;
-static wchar_t *gyouI;
-static wchar_t *gyouU;
+static cannawc *gyouA;
+static cannawc *gyouI;
+static cannawc *gyouU;
 
-/* 全てのメッセージを"unsigned char"から"wchar_t"に変換する */
+/* 全てのメッセージを"unsigned char"から"cannawc"に変換する */
 int
 initHinshiMessage(void)
 {
@@ -190,7 +183,7 @@ initHinshiMessage(void)
    :WSprintf(to_buf,"x1%sx2",from_buf);
  */
 static void
-WSprintf(wchar_t *to_buf, wchar_t *x1, wchar_t *x2, wchar_t *from_buf)
+WSprintf(cannawc *to_buf, cannawc *x1, cannawc *x2, cannawc *from_buf)
 {
     WStrcpy(to_buf, x1);
     WStrcat(to_buf, from_buf);
@@ -199,9 +192,9 @@ WSprintf(wchar_t *to_buf, wchar_t *x1, wchar_t *x2, wchar_t *from_buf)
 #endif /* NO_EXTEND_MENU */
 
 void
-EWStrcat(wchar_t *buf, char *xxxx)
+EWStrcat(cannawc *buf, char *xxxx)
 {
-  wchar_t x[1024];
+  cannawc x[1024];
 
   MBstowcs(x, xxxx, 1024);
   WStrcat(buf, x);
@@ -209,30 +202,30 @@ EWStrcat(wchar_t *buf, char *xxxx)
 
 #ifndef NO_EXTEND_MENU
 static void
-EWStrcpy(wchar_t *buf, char *xxxx)
+EWStrcpy(cannawc *buf, char *xxxx)
 {
-  wchar_t x[1024];
+  cannawc x[1024];
   int len;
 
   len = MBstowcs(x, xxxx, 1024);
   WStrncpy(buf, x, len);
-  buf[len] = (wchar_t)0;
+  buf[len] = (cannawc)0;
 }
 
 static int
-EWStrcmp(wchar_t *buf, char *xxxx)
+EWStrcmp(cannawc *buf, char *xxxx)
 {
-  wchar_t x[1024];
+  cannawc x[1024];
 
   MBstowcs(x, xxxx, 1024);
   return(WStrncmp(buf, x, WStrlen(x)));
 }
 
 static int
-EWStrncmp(wchar_t *buf, char *xxxx, int len)
+EWStrncmp(cannawc *buf, char *xxxx, int len)
 /* ARGSUSED */
 {
-  wchar_t x[1024];
+  cannawc x[1024];
 
   MBstowcs(x, xxxx, 1024);
   return(WStrncmp(buf, x, WStrlen(x)));
@@ -498,7 +491,7 @@ makeHinshi(uiContext d)
 {
   tourokuContext tc = (tourokuContext)d->modec;
   int tlen, ylen, yomi_katsuyou;
-  wchar_t tmpbuf[256];
+  cannawc tmpbuf[256];
 
   tc->hcode[0] = 0;
   tc->qbuf[0] = 0;
@@ -548,14 +541,14 @@ makeHinshi(uiContext d)
       /* 未然形をつくる */
       WStrncpy(tmpbuf, tc->tango_buffer, tlen-1);  
       tmpbuf[tlen - 1] = gyouA[tc->katsuyou];
-      tmpbuf[tlen] = (wchar_t)0;
+      tmpbuf[tlen] = (cannawc)0;
       WSprintf(tc->qbuf, message[5], message[10], tmpbuf);
     }
     else {
       tc->curHinshi = GODAN;
       WStrncpy(tmpbuf, tc->tango_buffer, tlen - 1);
       tmpbuf[tlen - 1] = gyouI[tc->katsuyou];
-      tmpbuf[tlen] = (wchar_t)'\0';
+      tmpbuf[tlen] = (cannawc)'\0';
       WSprintf(tc->qbuf, message[5], message[11], tmpbuf);
     }
     break;
@@ -631,13 +624,13 @@ makeHinshi(uiContext d)
   case RAGYOGODAN:
     WStrncpy(tmpbuf, tc->tango_buffer, tlen - 1);
     tmpbuf[tlen - 1] = gyouI[tc->katsuyou];
-    tmpbuf[tlen] = (wchar_t)'\0';
+    tmpbuf[tlen] = (cannawc)'\0';
     WSprintf(tc->qbuf, message[5], message[11], tmpbuf);
     break;
 
   case KAMISHIMO:
     WStrncpy(tmpbuf, tc->tango_buffer, tlen - 1);
-    tmpbuf[tlen - 1] = (wchar_t)'\0';
+    tmpbuf[tlen - 1] = (cannawc)'\0';
     WSprintf(tc->qbuf, message[5], message[11], tmpbuf);
     break;
 
@@ -946,7 +939,7 @@ dicTourokuDictionary(uiContext d, canna_callback_t exitfunc,
   tourokuContext tc = (tourokuContext)d->modec;
   forichiranContext fc;
   ichiranContext ic;
-  wchar_t **work;
+  cannawc **work;
   unsigned inhibit = 0;
   int retval, upnelem = 0;
 
@@ -1009,10 +1002,10 @@ static int
 tangoTouroku(uiContext d)
 {
   tourokuContext tc = (tourokuContext)d->modec;
-  wchar_t ktmpbuf[256];
-  wchar_t ttmpbuf[256];
-  wchar_t line[ROMEBUFSIZE], line2[ROMEBUFSIZE];
-  wchar_t xxxx[1024];
+  cannawc ktmpbuf[256];
+  cannawc ttmpbuf[256];
+  cannawc line[ROMEBUFSIZE], line2[ROMEBUFSIZE];
+  cannawc xxxx[1024];
   char dicname[1024];
   int linecnt;
 
@@ -1021,12 +1014,12 @@ tangoTouroku(uiContext d)
       EWStrcmp(tc->hcode, "#SX") == 0 ||
       EWStrcmp(tc->hcode, "#ZX") == 0) {
     WStrncpy(ttmpbuf, tc->tango_buffer, tc->tango_len - 2);
-    ttmpbuf[tc->tango_len - 2] = (wchar_t)0;
+    ttmpbuf[tc->tango_len - 2] = (cannawc)0;
     WStrncpy(ktmpbuf, tc->yomi_buffer, tc->yomi_len - 2);
     ktmpbuf[tc->yomi_len - 2] = 0;
   } else if(tc->katsuyou || (EWStrncmp(tc->hcode, "#K5", 3) == 0)) {
     WStrncpy(ttmpbuf, tc->tango_buffer, tc->tango_len - 1);
-    ttmpbuf[tc->tango_len - 1] = (wchar_t)0;
+    ttmpbuf[tc->tango_len - 1] = (cannawc)0;
     WStrncpy(ktmpbuf, tc->yomi_buffer, tc->yomi_len - 1);
     ktmpbuf[tc->yomi_len - 1] = 0;
   } else {
@@ -1037,11 +1030,11 @@ tangoTouroku(uiContext d)
   /* 辞書書き込み用の一行を作る */
   WStraddbcpy(line, ktmpbuf, ROMEBUFSIZE);
   linecnt = WStrlen(line);
-  line[linecnt] = (wchar_t)' ';
+  line[linecnt] = (cannawc)' ';
   linecnt++;
   WStrcpy(line + linecnt, tc->hcode);
   linecnt += WStrlen(tc->hcode);
-  line[linecnt] = (wchar_t)' ';
+  line[linecnt] = (cannawc)' ';
   linecnt++;
   WStraddbcpy(line + linecnt, ttmpbuf, ROMEBUFSIZE - linecnt);
 
@@ -1058,7 +1051,7 @@ tangoTouroku(uiContext d)
   if (RkwDefineDic(defaultContext, dicname, line) != 0) {
     /* 品詞が #JCN のときは、登録に失敗したら、#JN と #CN で登録する */
     if (EWStrncmp(tc->hcode, "#JCN", 4) == 0) {
-      wchar_t xxx[3];
+      cannawc xxx[3];
 
       /* まず #JN で登録する */
       EWStrcpy(xxx, "#JN");
@@ -1120,11 +1113,3 @@ tangoTouroku(uiContext d)
   return(0); /* 単語登録完了 */
 }
 #endif /* NO_EXTEND_MENU */
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/

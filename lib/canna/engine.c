@@ -31,13 +31,6 @@
 #include <dlfcn.h>
 #endif
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 static struct rkfuncs *Rk;
 
@@ -410,31 +403,31 @@ RkwUnmountDic(int cn, char *dic)
 }
 
 int
-RkwDefineDic(int cn, char *dic, wchar_t *word)
+RkwDefineDic(int cn, char *dic, cannawc *word)
 {
   return Rk ? (*Rk->DefineDic)(cn, dic, word) : -1;
 }
 
 int
-RkwDeleteDic(int cn, char *dic, wchar_t *word)
+RkwDeleteDic(int cn, char *dic, cannawc *word)
 {
   return Rk ? (*Rk->DeleteDic)(cn, dic, word) : -1;
 }
 
 int
-RkwGetHinshi(int cn, wchar_t *buf, int maxbuf)
+RkwGetHinshi(int cn, cannawc *buf, int maxbuf)
 {
   return Rk ? (*Rk->GetHinshi)(cn, buf, maxbuf) : -1;
 }
 
 int
-RkwGetKanji(int cn, wchar_t *buf, int maxbuf)
+RkwGetKanji(int cn, cannawc *buf, int maxbuf)
 {
   return Rk ? (*Rk->GetKanji)(cn, buf, maxbuf) : -1;
 }
 
 int
-RkwGetYomi(int cn, wchar_t *buf, int maxbuf)
+RkwGetYomi(int cn, cannawc *buf, int maxbuf)
 {
   return Rk ? (*Rk->GetYomi)(cn, buf, maxbuf) : -1;
 }
@@ -452,7 +445,7 @@ RkwGetStat(int cn, RkStat *buf)
 }
 
 int
-RkwGetKanjiList(int cn, wchar_t *buf, int maxbuf)
+RkwGetKanjiList(int cn, cannawc *buf, int maxbuf)
 {
   return Rk ? (*Rk->GetKanjiList)(cn, buf, maxbuf) : -1;
 }
@@ -464,7 +457,7 @@ RkwFlushYomi(int cn)
 }
 
 int
-RkwGetLastYomi(int cn, wchar_t *buf, int maxbuf)
+RkwGetLastYomi(int cn, cannawc *buf, int maxbuf)
 {
   return Rk ? (*Rk->GetLastYomi)(cn, buf, maxbuf) : -1;
 }
@@ -476,13 +469,13 @@ RkwRemoveBun(int cn, int mode)
 }
 
 int
-RkwSubstYomi(int cn, int s, int e, wchar_t *yomi, int len)
+RkwSubstYomi(int cn, int s, int e, cannawc *yomi, int len)
 {
   return Rk ? (*Rk->SubstYomi)(cn, s, e, yomi, len) : -1;
 }
 
 int
-RkwBgnBun(int cn, wchar_t *yomi, int len, int f)
+RkwBgnBun(int cn, cannawc *yomi, int len, int f)
 {
   return Rk ? (*Rk->BgnBun)(cn, yomi, len, f) : -1;
 }
@@ -554,7 +547,7 @@ RkwShorten(int cn)
 }
 
 int
-RkwStoreYomi(int cn, wchar_t *yomi, int len)
+RkwStoreYomi(int cn, cannawc *yomi, int len)
 {
   return Rk ? (*Rk->StoreYomi)(cn, yomi, len) : -1;
 }
@@ -614,26 +607,19 @@ RkwQueryDic(int cn, char *dir, char *dic, struct DicInfo *stat)
 }
 
 int
-RkwGetWordTextDic(int cx_num, unsigned char *dirname, unsigned char *dicname, wchar_t *info, int infolen)
+RkwGetWordTextDic(int cx_num, unsigned char *dirname, unsigned char *dicname, cannawc *info, int infolen)
 {
   return 
     Rk ? (*Rk->GetWordTextDic)(cx_num, dirname, dicname, info, infolen) : -1;
 }
 
 int
-RkwGetSimpleKanji(int cxnum, char *dicname, wchar_t *yomi, int maxyomi, wchar_t *kanjis, int maxkanjis, wchar_t *hinshis, int maxhinshis)
+RkwGetSimpleKanji(int cxnum, char *dicname, cannawc *yomi, int maxyomi, cannawc *kanjis, int maxkanjis, cannawc *hinshis, int maxhinshis)
 {
   return
     Rk ? (*Rk->GetSimpleKanji)(cxnum, dicname, yomi, maxyomi, kanjis,
 			       maxkanjis, hinshis, maxhinshis) : -1;
 }
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
  *********************************************************************/
 
 #else /* !ENGINE_SWITCH */

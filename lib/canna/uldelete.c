@@ -25,13 +25,6 @@
 #include	<errno.h>
 #include 	"canna.h"
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 static int dicSakujoYomi(uiContext),
            dicSakujoEndBun(uiContext),
@@ -62,7 +55,7 @@ void
 freeDic(tourokuContext tc)
 {
   if (tc->udic) {
-    wchar_t **p = tc->udic;
+    cannawc **p = tc->udic;
 
     for ( ; *p; p++) {
       WSfree(*p);
@@ -91,7 +84,7 @@ uuSYomiEveryTimeCatch(uiContext d, int retval, mode_context env)
 /* ARGSUSED */
 {
   int len, echoLen, revPos;
-  wchar_t tmpbuf[ROMEBUFSIZE];
+  cannawc tmpbuf[ROMEBUFSIZE];
 
   retval = 0;
   if((echoLen = d->kanji_status_return->length) < 0)
@@ -108,9 +101,9 @@ uuSYomiEveryTimeCatch(uiContext d, int retval, mode_context env)
   revPos = MBstowcs(d->genbuf, "\306\311\244\337?[", ROMEBUFSIZE);
 				/* 読み */
   WStrncpy(d->genbuf + revPos, tmpbuf, echoLen);
-  *(d->genbuf + revPos + echoLen) = (wchar_t) ']';
+  *(d->genbuf + revPos + echoLen) = (cannawc) ']';
   len = revPos + echoLen + 1;
-  *(d->genbuf + len) = (wchar_t) '\0';
+  *(d->genbuf + len) = (cannawc) '\0';
   d->kanji_status_return->gline.line = d->genbuf;
   d->kanji_status_return->gline.length = len;
   if (d->kanji_status_return->revLen) {
@@ -141,7 +134,7 @@ uuSYomiExitCatch(uiContext d, int retval, mode_context env)
   tc = (tourokuContext)d->modec;
 
   WStrncpy(tc->yomi_buffer, d->buffer_return, retval);
-  tc->yomi_buffer[retval] = (wchar_t)'\0';
+  tc->yomi_buffer[retval] = (cannawc)'\0';
   tc->yomi_len = WStrlen(tc->yomi_buffer);
 
   return dicSakujoTango(d);
@@ -170,7 +163,7 @@ dicSakujoYomi(uiContext d)
 
   d->status = 0;
 
-  yc = GetKanjiString(d, (wchar_t *)NULL, 0,
+  yc = GetKanjiString(d, (cannawc *)NULL, 0,
 	       CANNA_NOTHING_RESTRICTED,
 	       (int)CANNA_YOMI_CHGMODE_INHIBITTED,
 	       (int)CANNA_YOMI_END_IF_KAKUTEI,
@@ -208,13 +201,13 @@ acDicSakujoDictionary(uiContext d, int dn, mode_context dm)
 /*
  * マウントされている辞書から WRITE 権のあるものを取り出す
  */
-static wchar_t **
+static cannawc **
 getMountDicName(uiContext d, int *num_return)
 /* ARGSUSED */
 {
   int nmmdic, check, majv, minv;
   struct dicname *p;
-  wchar_t **tourokup, **tp;
+  cannawc **tourokup, **tp;
 
   if (defaultContext < 0) {
     if ((KanjiInit() < 0) || (defaultContext < 0)) {
@@ -266,8 +259,8 @@ getMountDicName(uiContext d, int *num_return)
   }
 
   /* return BUFFER の alloc */
-  if ((tourokup = (wchar_t **)calloc(nmmdic + 1, sizeof(wchar_t *)))
-                                                  == (wchar_t **)NULL) {
+  if ((tourokup = (cannawc **)calloc(nmmdic + 1, sizeof(cannawc *)))
+                                                  == (cannawc **)NULL) {
     /* + 1 なのは打ち止めマークをいれるため */
     jrKanjiError = "malloc (getMountDicName) \244\307\244\255\244\336\244\273"
 	"\244\363\244\307\244\267\244\277";
@@ -299,7 +292,7 @@ getMountDicName(uiContext d, int *num_return)
       }
     }
   }
-  tourokup[nmmdic] = (wchar_t *)0;
+  tourokup[nmmdic] = (cannawc *)0;
   *num_return = nmmdic;
 
   return tourokup;
@@ -309,7 +302,7 @@ getMountDicName(uiContext d, int *num_return)
 int
 dicSakujo(uiContext d)
 {
-  wchar_t **mp, **p;
+  cannawc **mp, **p;
   tourokuContext tc;
   int num;
   yomiContext yc = (yomiContext)d->modec;
@@ -375,7 +368,7 @@ static int
 getEffectDic(tourokuContext tc)
 {
   int workContext, currentkouho, nbunsetsu, nelem = tc->nudic;
-  wchar_t **mdic, **cands, **work;
+  cannawc **mdic, **cands, **work;
   char dicname[1024], tmpbuf[64];
   RkLex lex[5];
   deldicinfo *dic;
@@ -515,7 +508,7 @@ getEffectDic(tourokuContext tc)
     return NG;
   }
 
-  dic->name = (wchar_t *)0;
+  dic->name = (cannawc *)0;
   tc->nworkDic2 = dic - tc->workDic2;
   return 0;
 }
@@ -579,7 +572,7 @@ dicSakujoBgnBun(uiContext d, RkStat *st)
   tourokuContext tc = (tourokuContext)d->modec;
   int nbunsetsu;
   char dicname[1024];
-  wchar_t **mdic;
+  cannawc **mdic;
 
   if(!tc) {
 #if !defined(DEBUG)
@@ -683,7 +676,7 @@ dicSakujoTango(uiContext d)
   tourokuContext tc = (tourokuContext)d->modec;
   forichiranContext fc;
   ichiranContext ic;
-  wchar_t **allDelCands;
+  cannawc **allDelCands;
   BYTE inhibit = 0;
   int nbunsetsu, nelem, currentkouho, retval = 0;
   RkStat st;
@@ -811,7 +804,7 @@ getDeleteDic(mountContext mc)
         *dic++ = *srcp;
       }
     }
-    dic->name = (wchar_t *)0;
+    dic->name = (cannawc *)0;
     tc->nworkDic3 = dic - tc->workDic3;
     return 0;
   }
@@ -884,7 +877,7 @@ dicSakujoDictionary(uiContext d)
   int retval, i, upnelem = tc->nworkDic2;
   char *dicLbuf, **dicLp, *wptr;
   BYTE *soldp, *snewp;
-  wchar_t *xxxx[100];
+  cannawc *xxxx[100];
 
   retval = d->nbytes = 0;
   d->status = 0;
@@ -895,7 +888,7 @@ dicSakujoDictionary(uiContext d)
     if (work != (deldicinfo *)NULL) {
       tc->workDic3 = work;
       *work++ = *tc->workDic2; /* 構造体の代入 */
-      work->name = (wchar_t *)0;
+      work->name = (cannawc *)0;
       tc->nworkDic3 = 1; /* work - tc->workDic3 == 1 */
       return dicSakujoDo(d);
     }
@@ -1047,13 +1040,13 @@ uuSDeleteYesCatch(uiContext d, int retval, mode_context env)
   /* 単語削除用の一行を作る(各辞書共通) */
   WStraddbcpy(d->genbuf, tc->yomi_buffer, ROMEBUFSIZE);
   l = WStrlen(tc->yomi_buffer);
-  d->genbuf[l] = (wchar_t)' ';
+  d->genbuf[l] = (cannawc)' ';
   l += 1;
   for (dic = tc->workDic3; dic->name; dic++) {
     /* 単語削除用の一行を作る(各辞書固有) */
     WStrcpy(d->genbuf + l, dic->hcode);
     bufcnt = l + WStrlen(dic->hcode);
-    d->genbuf[bufcnt] = (wchar_t)' ';
+    d->genbuf[bufcnt] = (cannawc)' ';
     bufcnt += 1;
     WStraddbcpy(d->genbuf + bufcnt, tc->tango_buffer, 
                                                  ROMEBUFSIZE - bufcnt);
@@ -1178,13 +1171,5 @@ dicSakujoDo(uiContext d)
 
   return(0);
 }
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/
 
 #endif /* !NO_EXTEND_MENU */

@@ -36,13 +36,6 @@
 #define DEFAULT_ROMKANA_TABLE "/dic/default.kp"
 #endif
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 static int KanaYomiInsert(uiContext);
 static int chikujiEndBun(uiContext);
@@ -202,7 +195,7 @@ debug_yomi(yomiContext x)
 kanaRepl(d, where, insert, insertlen, mask)
 
 static void
-kanaRepl(uiContext d, int where, wchar_t *insert, int insertlen, int mask)
+kanaRepl(uiContext d, int where, cannawc *insert, int insertlen, int mask)
 {
   yomiContext yc = (yomiContext)d->modec;
 
@@ -215,13 +208,13 @@ kanaRepl(uiContext d, int where, wchar_t *insert, int insertlen, int mask)
 kanaRepl(d, where, insert, insertlen, mask)
 
 static void
-kanaRepl(uiContext d, int where, wchar_t *insert, int insertlen, int mask)
+kanaRepl(uiContext d, int where, cannawc *insert, int insertlen, int mask)
 {
   yomiContext yc = (yomiContext)d->modec;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
-  wchar_t buf[256];
+  cannawc buf[256];
 #else
-  wchar_t *buf = (wchar_t *)malloc(sizeof(wchar_t) * 256);
+  cannawc *buf = (cannawc *)malloc(sizeof(cannawc) * 256);
   if (!buf) {
     return;
   }
@@ -243,7 +236,7 @@ kanaRepl(uiContext d, int where, wchar_t *insert, int insertlen, int mask)
 romajiRepl(d, where, insert, insertlen, mask)
 
 static void
-romajiRepl(uiContext d, int where, wchar_t *insert, int insertlen, int mask)
+romajiRepl(uiContext d, int where, cannawc *insert, int insertlen, int mask)
 {
   yomiContext yc = (yomiContext)d->modec;
 
@@ -598,11 +591,11 @@ RomkanaFin(void)
   for (i = 0 ; i < nkeysup ; i++) {
     if (keysup[i].cand) {
       free((char *)keysup[i].cand);
-      keysup[i].cand = (wchar_t **)NULL;
+      keysup[i].cand = (cannawc **)NULL;
     }
     if (keysup[i].fullword) {
       free((char *)keysup[i].fullword);
-      keysup[i].fullword = (wchar_t *)NULL;
+      keysup[i].fullword = (cannawc *)NULL;
     }
   }
   nkeysup = 0;
@@ -615,7 +608,7 @@ RomkanaFin(void)
  */
 
 yomiContext
-newYomiContext(wchar_t *buf, int bufsize, int allowedc, int chmodinhibit, int quitTiming, int hinhibit)
+newYomiContext(cannawc *buf, int bufsize, int allowedc, int chmodinhibit, int quitTiming, int hinhibit)
 {
   yomiContext ycxt;
 
@@ -644,7 +637,7 @@ newYomiContext(wchar_t *buf, int bufsize, int allowedc, int chmodinhibit, int qu
     ycxt->nbunsetsu = 0;  /* 文節の数、これで読みモードかどうかの判定もする */
     ycxt->context = -1;
     ycxt->kouhoCount = 0;
-    ycxt->allkouho = (wchar_t **)0;
+    ycxt->allkouho = (cannawc **)0;
     ycxt->curbun = 0;
     ycxt->curIkouho = 0;  /* カレント候補 */
     ycxt->proctime = ycxt->rktime = 0;
@@ -674,7 +667,7 @@ newYomiContext(wchar_t *buf, int bufsize, int allowedc, int chmodinhibit, int qu
  */
 
 yomiContext
-GetKanjiString(uiContext d, wchar_t *buf, int bufsize, int allowedc, int chmodinhibit, int quitTiming, int hinhibit, canna_callback_t everyTimeCallback, canna_callback_t exitCallback, canna_callback_t quitCallback)
+GetKanjiString(uiContext d, cannawc *buf, int bufsize, int allowedc, int chmodinhibit, int quitTiming, int hinhibit, canna_callback_t everyTimeCallback, canna_callback_t exitCallback, canna_callback_t quitCallback)
 {
   yomiContext yc;
 
@@ -757,7 +750,7 @@ checkIfYomiExit(uiContext d, int retval)
     /* 文字列格納バッファがあって、確定した文字列よりもあまっている領
        域が長いのであれば格納バッファに確定した文字列をコピーする */
     WStrncpy(yc->retbufp, d->buffer_return, retval);
-    yc->retbufp[retval] = (wchar_t)0;
+    yc->retbufp[retval] = (cannawc)0;
     yc->retbufp += retval;
   }
   if (yc->generalFlags & CANNA_YOMI_END_IF_KAKUTEI
@@ -903,7 +896,7 @@ static BYTE charKind[] = {
 
   */
 
-static int makePhonoOnBuffer(uiContext, yomiContext, wchar_t, int, int);
+static int makePhonoOnBuffer(uiContext, yomiContext, cannawc, int, int);
 
 void
 restoreChikujiIfBaseChikuji(yomiContext yc)
@@ -922,7 +915,7 @@ YomiInsert(uiContext d)
   int subst, autoconvert = (yc->generalFlags & CANNA_YOMI_CHIKUJI_MODE);
   int kugiri = 0;
 #ifdef USE_ROMKANATABLE_FOR_KANAKEY
-  wchar_t key = 0;
+  cannawc key = 0;
 #endif
 
   d->nbytes = 0;
@@ -975,9 +968,9 @@ YomiInsert(uiContext d)
 
   if (yc->allowedChars != CANNA_NOTHING_RESTRICTED) {
     /* allowed all 以外ではローマ字かな変換を行わない */
-    wchar_t romanBuf[4]; /* ２バイトで十分だと思うけどね */
+    cannawc romanBuf[4]; /* ２バイトで十分だと思うけどね */
     int len;
-    wchar_t tempc = (wchar_t)d->ch;
+    cannawc tempc = (cannawc)d->ch;
 
     romajiReplace(0, &tempc, 1, SENTOU);
 
@@ -988,8 +981,8 @@ YomiInsert(uiContext d)
       /* ローマ字の断片が残っていることはないので、yc->kRStartp でなくて、
 	 yc->kCurs が使える */
       d->nbytes += yc->kCurs;
-      romajiReplace(-yc->rCurs, (wchar_t *)0, 0, 0);
-      kanaReplace(-yc->kCurs, (wchar_t *)0, 0, 0);
+      romajiReplace(-yc->rCurs, (cannawc *)0, 0, 0);
+      kanaReplace(-yc->kCurs, (cannawc *)0, 0, 0);
 
       WStrncpy(d->buffer_return + d->nbytes, romanBuf, len);
       d->nbytes += len;
@@ -1003,9 +996,9 @@ YomiInsert(uiContext d)
   }
   else { /* ローマ字カナ変換する場合 */
 #ifdef USE_ROMKANATABLE_FOR_KANAKEY
-    wchar_t tempc = key ? key : (wchar_t)d->ch;
+    cannawc tempc = key ? key : (cannawc)d->ch;
 #else
-    wchar_t tempc = (wchar_t)d->ch;
+    cannawc tempc = (cannawc)d->ch;
 #endif
     int ppos;
     if (cannaconf.BreakIntoRoman)
@@ -1025,9 +1018,9 @@ YomiInsert(uiContext d)
     kanaReplace(0, &tempc, 1, (yc->kRStartp == yc->kCurs) ? SENTOU : 0);
 
 #ifdef USE_ROMKANATABLE_FOR_KANAKEY
-    kugiri = makePhonoOnBuffer(d, yc, key ? key : (wchar_t)d->ch, 0, 0);
+    kugiri = makePhonoOnBuffer(d, yc, key ? key : (cannawc)d->ch, 0, 0);
 #else
-    kugiri = makePhonoOnBuffer(d, yc, (wchar_t)d->ch, 0, 0);
+    kugiri = makePhonoOnBuffer(d, yc, (cannawc)d->ch, 0, 0);
 #endif
 
     if (kugiri && autoconvert) {
@@ -1078,7 +1071,7 @@ YomiInsert(uiContext d)
 
 
 int
-findSup(wchar_t key)
+findSup(cannawc key)
 {
   int i;
 
@@ -1103,21 +1096,21 @@ findSup(wchar_t key)
  */
 
 static int
-makePhonoOnBuffer(uiContext d, yomiContext yc, wchar_t key, int flag, int english)
+makePhonoOnBuffer(uiContext d, yomiContext yc, cannawc key, int flag, int english)
 {
   int i, n, m, t, sm, henkanflag, prevflag, cond;
   int retval = 0;
   int sup = 0;
   int engflag = (english && englishdic);
   int engdone = 0;
-  wchar_t *subp;
+  cannawc *subp;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
-  wchar_t kana_char[1024], sub_buf[1024];
+  cannawc kana_char[1024], sub_buf[1024];
 #else
-  wchar_t *kana_char, *sub_buf;
+  cannawc *kana_char, *sub_buf;
 
-  kana_char = (wchar_t *)malloc(sizeof(wchar_t) * 1024);
-  sub_buf = (wchar_t *)malloc(sizeof(wchar_t) * 1024);
+  kana_char = (cannawc *)malloc(sizeof(cannawc) * 1024);
+  sub_buf = (cannawc *)malloc(sizeof(cannawc) * 1024);
   if (!kana_char || !sub_buf) {
     if (kana_char) {
       (void)free((char *)kana_char);
@@ -1169,7 +1162,7 @@ makePhonoOnBuffer(uiContext d, yomiContext yc, wchar_t key, int flag, int englis
 	    RkwMapPhonogram(englishdic, kana_char, 1024,
 			    yc->kana_buffer + yc->kRStartp,
 			    yc->kCurs - yc->kRStartp,
-			    (wchar_t)key,
+			    (cannawc)key,
 			    flag, &n, &m, &t, &yc->last_rule) &&
 	    n > 0) {
 	  henkanflag = HENKANSUMI | GAIRAIGO;
@@ -1179,7 +1172,7 @@ makePhonoOnBuffer(uiContext d, yomiContext yc, wchar_t key, int flag, int englis
 		 RkwMapPhonogram(englishdic, kana_char, 1024,
 				 yc->kana_buffer + yc->kRStartp,
 				 yc->kCurs - yc->kRStartp,
-				 (wchar_t)key,
+				 (cannawc)key,
 				 flag | RK_FLUSH,
 				 &n, &m, &t, &yc->last_rule) &&
 		 n > 0) {
@@ -1191,7 +1184,7 @@ makePhonoOnBuffer(uiContext d, yomiContext yc, wchar_t key, int flag, int englis
 	  if (RkwMapPhonogram(yc->romdic, kana_char, 1024, 
 			      yc->kana_buffer + yc->kRStartp,
 			      yc->kCurs - yc->kRStartp,
-			      (wchar_t) key,
+			      (cannawc) key,
 			      flag | RK_SOKON, &n, &m, &t, &yc->last_rule)) {
 	    /* RK_SOKON を付けるのは旧辞書用 */
 	    henkanflag = HENKANSUMI;
@@ -1204,7 +1197,7 @@ makePhonoOnBuffer(uiContext d, yomiContext yc, wchar_t key, int flag, int englis
 	  }
 	}
 	if (n == yc->kCurs - yc->kRStartp) {
-	  key = (wchar_t)0;
+	  key = (cannawc)0;
 	}
       }
       else {
@@ -1249,7 +1242,7 @@ makePhonoOnBuffer(uiContext d, yomiContext yc, wchar_t key, int flag, int englis
 	}
 	if (yc->generalFlags & (CANNA_YOMI_ZENKAKU | CANNA_YOMI_HANKAKU)) {
 	  int tempm;
-	  wchar_t *otherp = (subp == sub_buf) ? kana_char : sub_buf;
+	  cannawc *otherp = (subp == sub_buf) ? kana_char : sub_buf;
 
 	  if (yc->generalFlags & CANNA_YOMI_ZENKAKU) {
 	    tempm = RkwCvtZen(otherp, 1024, subp, sm);
@@ -1273,7 +1266,7 @@ makePhonoOnBuffer(uiContext d, yomiContext yc, wchar_t key, int flag, int englis
 	  off = yc->kCurs - yc->kRStartp;
 	  yc->kRStartp = 0;
 	  yc->kCurs -= off;
-	  kanaReplace(-yc->kCurs, (wchar_t *)0, 0, 0);
+	  kanaReplace(-yc->kCurs, (cannawc *)0, 0, 0);
 	  yc->kCurs += off;
 
 	  WStrncpy(d->buffer_return + d->nbytes, subp, sm);
@@ -1325,7 +1318,7 @@ makePhonoOnBuffer(uiContext d, yomiContext yc, wchar_t key, int flag, int englis
 	  yc->rStartp -= n;
 	  unchanged = yc->rCurs - yc->rStartp - n;
 	  yc->rCurs -= unchanged;
-	  romajiReplace(-n, (wchar_t *)0, 0, 0);
+	  romajiReplace(-n, (cannawc *)0, 0, 0);
 	  yc->rCurs += unchanged;
 	  retval = 0; /* やっぱり区切りがついていない */
 	}
@@ -1333,7 +1326,7 @@ makePhonoOnBuffer(uiContext d, yomiContext yc, wchar_t key, int flag, int englis
 	  int offset = yc->rCurs - yc->rStartp;
 
 	  yc->rCurs -= offset;
-	  romajiReplace(-yc->rCurs, (wchar_t *)0, 0, 0);
+	  romajiReplace(-yc->rCurs, (cannawc *)0, 0, 0);
 	  yc->rCurs += offset;
 	  retval = 0; /* やっぱり区切りがついていない */
 	}
@@ -1359,7 +1352,7 @@ makePhonoOnBuffer(uiContext d, yomiContext yc, wchar_t key, int flag, int englis
   dakuonP -- predicate for Japanese voiced sounds (Japanese specific)
 
   argument:
-            ch(wchar_t): character to be inspected
+            ch(cannawc): character to be inspected
 
   return value:
             0: Not a voiced sound.
@@ -1371,13 +1364,13 @@ makePhonoOnBuffer(uiContext d, yomiContext yc, wchar_t key, int flag, int englis
 #define DAKUON_FV 2
 
 static int
-dakuonP(wchar_t ch)
+dakuonP(cannawc ch)
 {
   static int dakuon_first_time = 1;
-  static wchar_t hv, fv;
+  static cannawc hv, fv;
 
   if (dakuon_first_time) { /* 日本語固有の処理 */
-    wchar_t buf[2];
+    cannawc buf[2];
 
     dakuon_first_time = 0;
 
@@ -1402,7 +1395,7 @@ dakuonP(wchar_t ch)
   growDakuonP -- 濁音が付くかどうか
 
   引数:
-       ch(wchar_t): 調べる対象の文字
+       ch(cannawc): 調べる対象の文字
 
   返り値:
        0: 付かない
@@ -1416,14 +1409,14 @@ dakuonP(wchar_t ch)
 #define GROW_HV 3
 
 static int
-growDakuonP(wchar_t ch)
+growDakuonP(cannawc ch)
 {
   /* 濁点が続く可能性がある文字の処理 (う、か〜と、は〜ほ) */
   static int dakuon_first_time = 1;
-  static wchar_t wu, wka, wto, wha, who;
+  static cannawc wu, wka, wto, wha, who;
 
   if (dakuon_first_time) { /* 日本語固有の処理 */
-    wchar_t buf[2];
+    cannawc buf[2];
 
     dakuon_first_time = 0;
 
@@ -1456,18 +1449,18 @@ growDakuonP(wchar_t ch)
 static int
 KanaYomiInsert(uiContext d)
 {
-  static wchar_t kana[3], *kanap;
-  wchar_t buf1[KANAYOMIINSERT_BUFLEN], buf2[KANAYOMIINSERT_BUFLEN];
-  /* The array above is not so big (10 wchar_t length) 1996.6.5 kon */
-  wchar_t *bufp, *nextbufp;
+  static cannawc kana[3], *kanap;
+  cannawc buf1[KANAYOMIINSERT_BUFLEN], buf2[KANAYOMIINSERT_BUFLEN];
+  /* The array above is not so big (10 cannawc length) 1996.6.5 kon */
+  cannawc *bufp, *nextbufp;
   int len, replacelen, spos;
   yomiContext yc = (yomiContext)d->modec;
   int dakuon, grow_dakuon;
 
   yc->generalFlags &= ~CANNA_YOMI_BREAK_ROMAN;
-  kana[0] = (wchar_t)0;
+  kana[0] = (cannawc)0;
   kana[1] = d->buffer_return[0];
-  kana[2] = (wchar_t)0;
+  kana[2] = (cannawc)0;
   kanap = kana + 1;
   replacelen = 0; len = 1;
   romajiReplace(0, kanap, 1, SENTOU);
@@ -1484,7 +1477,7 @@ KanaYomiInsert(uiContext d)
   }
 #ifdef DEBUG
   if (iroha_debug) {
-    wchar_t aho[200];
+    cannawc aho[200];
 
     WStrncpy(aho, kana, len);
     aho[len] = 0;
@@ -1547,11 +1540,11 @@ KanaYomiInsert(uiContext d)
     }
     off = yc->kCurs - yc->kRStartp;
     yc->kCurs -= off;
-    kanaReplace(-yc->kCurs, (wchar_t *)0, 0, 0);
+    kanaReplace(-yc->kCurs, (cannawc *)0, 0, 0);
     yc->kCurs += off;
     off = yc->rCurs - len;
     yc->rCurs -= off;
-    romajiReplace(-yc->rCurs, (wchar_t *)0, 0, 0);
+    romajiReplace(-yc->rCurs, (cannawc *)0, 0, 0);
     yc->rCurs += off;
   }
   else {
@@ -1588,7 +1581,7 @@ KanaYomiInsert(uiContext d)
 #undef KANAYOMIINSERT_BUFLEN
 
 void
-moveStrings(wchar_t *str, BYTE *attr, int start, int end, int distance)
+moveStrings(cannawc *str, BYTE *attr, int start, int end, int distance)
 {     
   int i;
 
@@ -1856,7 +1849,7 @@ forceRomajiFlushYomi(uiContext d)
 
   if (yc->kCurs != yc->kRStartp) {
     d->nbytes = 0;
-    if (RomajiFlushYomi(d, (wchar_t *)NULL, 0) == 0) { /* empty mode */
+    if (RomajiFlushYomi(d, (cannawc *)NULL, 0) == 0) { /* empty mode */
       d->more.todo = 1;
       d->more.ch = d->ch;
       d->more.fnum = 0;    /* 上の ch で示される処理をせよ */
@@ -1893,14 +1886,14 @@ forceRomajiFlushYomi(uiContext d)
  */
 
 int
-RomajiFlushYomi(uiContext d, wchar_t *b, int bsize)
+RomajiFlushYomi(uiContext d, cannawc *b, int bsize)
 {
   int ret;
   yomiContext yc = (yomiContext)d->modec;
 
   yc->generalFlags &= ~CANNA_YOMI_BREAK_ROMAN;
 
-  makePhonoOnBuffer(d, yc, (wchar_t)0, RK_FLUSH, 0);
+  makePhonoOnBuffer(d, yc, (cannawc)0, RK_FLUSH, 0);
   yc->n_susp_chars = 0; /* 上の行で保証されるかも知れない */
   yc->last_rule = 0;
 
@@ -1962,7 +1955,7 @@ doYomiKakutei(uiContext d)
 {
   int len;
 
-  len = RomajiFlushYomi(d, (wchar_t *)0, 0);
+  len = RomajiFlushYomi(d, (cannawc *)0, 0);
   if (len == 0) {
     return 1;
   }
@@ -1971,7 +1964,7 @@ doYomiKakutei(uiContext d)
 }
 
 int
-xString(wchar_t *str, int len, wchar_t *s, wchar_t *e)
+xString(cannawc *str, int len, cannawc *s, cannawc *e)
 {
   if (e < s + len) {
     len = e - s;
@@ -1981,19 +1974,19 @@ xString(wchar_t *str, int len, wchar_t *s, wchar_t *e)
 }
 
 static int
-xYomiKakuteiString(yomiContext yc, wchar_t *s, wchar_t *e)
+xYomiKakuteiString(yomiContext yc, cannawc *s, cannawc *e)
 {
   return xString(yc->kana_buffer + yc->cStartp, yc->kEndp - yc->cStartp, s, e);
 }
 
 static int
-xYomiYomi(yomiContext yc, wchar_t *s, wchar_t *e)
+xYomiYomi(yomiContext yc, cannawc *s, cannawc *e)
 {
   return xString(yc->kana_buffer, yc->kEndp, s, e);
 }
 
 static int
-xYomiRomaji(yomiContext yc, wchar_t *s, wchar_t *e)
+xYomiRomaji(yomiContext yc, cannawc *s, cannawc *e)
 {
   return xString(yc->romaji_buffer, yc->rEndp, s, e);
 }
@@ -2036,8 +2029,8 @@ appendYomi2Yomi(yomiContext yom, yomiContext yc)
   rlen = yom->rEndp;
   klen = yom->kEndp;
   if (yc->kEndp + klen < ROMEBUFSIZE && yc->rEndp + rlen < ROMEBUFSIZE) {
-    yom->romaji_buffer[rlen] = (wchar_t)'\0';
-    yom->kana_buffer[klen] = (wchar_t)'\0';
+    yom->romaji_buffer[rlen] = (cannawc)'\0';
+    yom->kana_buffer[klen] = (cannawc)'\0';
     WStrcpy(yc->romaji_buffer + yc->rEndp, yom->romaji_buffer);
     WStrcpy(yc->kana_buffer + yc->kEndp, yom->kana_buffer);
     bcopy(yom->kAttr, yc->kAttr + yc->kEndp, (klen + 1) * sizeof(BYTE));
@@ -2054,7 +2047,7 @@ dupYomiContext(yomiContext yc)
 {
   yomiContext res;
 
-  res = newYomiContext((wchar_t *)NULL, 0, /* 結果は格納しない */
+  res = newYomiContext((cannawc *)NULL, 0, /* 結果は格納しない */
 		       CANNA_NOTHING_RESTRICTED,
 		       (int)!CANNA_YOMI_CHGMODE_INHIBITTED,
 		       (int)!CANNA_YOMI_END_IF_KAKUTEI,
@@ -2125,9 +2118,9 @@ doMuhenkan(uiContext d, yomiContext yc)
 }
 
 static int
-xTanKakuteiString(yomiContext yc, wchar_t *s, wchar_t *e)
+xTanKakuteiString(yomiContext yc, cannawc *s, cannawc *e)
 {
-  wchar_t *ss = s;
+  cannawc *ss = s;
   int i, len, nbun;
 
   nbun = yc->bunlen ? yc->curbun : yc->nbunsetsu;
@@ -2179,8 +2172,8 @@ doJishuKakutei(uiContext d, yomiContext yc)
 typedef struct _autoDefRec {
     struct _autoDefRec *next;
     int ishira;
-    wchar_t yomibuf[ROMEBUFSIZE];
-    wchar_t kanabuf[ROMEBUFSIZE];
+    cannawc yomibuf[ROMEBUFSIZE];
+    cannawc kanabuf[ROMEBUFSIZE];
 } autoDefRec, *autoDef;
 
 /*
@@ -2200,12 +2193,12 @@ typedef struct _autoDefRec {
  */
 
 int
-doKakutei(uiContext d, tanContext st, tanContext et, wchar_t *s, wchar_t *e, yomiContext *yc_return)
+doKakutei(uiContext d, tanContext st, tanContext et, cannawc *s, cannawc *e, yomiContext *yc_return)
 {
   tanContext tan, netan;
   yomiContext yc;
   int len, res;
-  wchar_t *ss = s;
+  cannawc *ss = s;
   autoDef autotop = NULL, autocur;
   KanjiMode kmsv = d->current_mode;
 
@@ -2270,7 +2263,7 @@ doKakutei(uiContext d, tanContext st, tanContext et, wchar_t *s, wchar_t *e, yom
   }
   res = (int)(s - ss);
   if (s < e) {
-    *s++ = (wchar_t)'\0';
+    *s++ = (cannawc)'\0';
   }
 
   /* yomiInfo の処理をする */
@@ -2286,7 +2279,7 @@ doKakutei(uiContext d, tanContext st, tanContext et, wchar_t *s, wchar_t *e, yom
       s += len;
     }
     if (s < e) {
-      *s++ = (wchar_t)'\0';
+      *s++ = (cannawc)'\0';
     }
     
     if (yomiInfoLevel > 1) {
@@ -2301,7 +2294,7 @@ doKakutei(uiContext d, tanContext st, tanContext et, wchar_t *s, wchar_t *e, yom
       }
     }
     if (s < e) {
-      *s++ = (wchar_t)'\0';
+      *s++ = (cannawc)'\0';
     }
   }
 
@@ -2349,7 +2342,7 @@ doKakutei(uiContext d, tanContext st, tanContext et, wchar_t *s, wchar_t *e, yom
 
   /* 字種変換で全角カタカナを確定したら、自動登録する */
   for (autocur = autotop; autocur; autocur = autocur->next) {
-    wchar_t line[ROMEBUFSIZE];
+    cannawc line[ROMEBUFSIZE];
     int cnt;
 
     WStraddbcpy(line, autocur->yomibuf, ROMEBUFSIZE);
@@ -2444,7 +2437,7 @@ YomiKakutei(uiContext d)
   yomiContext yc = (yomiContext)d->modec;
   tanContext leftmost;
   int len, res;
-  wchar_t *s = d->buffer_return, *e = s + d->n_buffer;
+  cannawc *s = d->buffer_return, *e = s + d->n_buffer;
   mode_context next = yc->next;
   KanjiMode prev = yc->prevMode;
   long prevflags;
@@ -2488,12 +2481,12 @@ clearYomiContext(yomiContext yc)
   yc->rStartp = 0;
   yc->rCurs = 0;
   yc->rEndp = 0;
-  yc->romaji_buffer[0] = (wchar_t)0;
+  yc->romaji_buffer[0] = (cannawc)0;
   yc->rAttr[0] = SENTOU;
   yc->kRStartp = 0;
   yc->kCurs = 0;
   yc->kEndp = 0;
-  yc->kana_buffer[0] = (wchar_t)0;
+  yc->kana_buffer[0] = (cannawc)0;
   yc->kAttr[0] = SENTOU;
   yc->pmark = yc->cmark = 0;
   yc->englishtype = CANNA_ENG_KANA;
@@ -2582,8 +2575,8 @@ YomiExit(uiContext d, int retval)
  * 【引数】
  *
  *    d    (uiContext)  カナ漢字変換構造体
- *    kana (wchar_t *) かな文字列
- *    roma (wchar_t *) ローマ字文字列
+ *    kana (cannawc *) かな文字列
+ *    roma (cannawc *) ローマ字文字列
  * 【戻り値】
  *
  *    なし。
@@ -2595,7 +2588,7 @@ YomiExit(uiContext d, int retval)
  */
 
 void
-RomajiStoreYomi(uiContext d, wchar_t *kana, wchar_t *roma)
+RomajiStoreYomi(uiContext d, cannawc *kana, cannawc *roma)
 {
   int i, ylen, rlen, additionalflag;
   yomiContext yc = (yomiContext)d->modec;
@@ -2666,7 +2659,7 @@ KanaDeletePrevious(/* カーソルの左の文字の削除 */
     while ( yc->rStartp > 0 && !(yc->rAttr[yc->rStartp] & SENTOU) ) {
       yc->rStartp--;
     }
-    romajiReplace (-1, (wchar_t *)NULL, 0, 0);
+    romajiReplace (-1, (cannawc *)NULL, 0, 0);
     yc->kRStartp = yc->kCurs - 1;
     while ( yc->kRStartp > 0 && !(yc->kAttr[yc->kRStartp] & SENTOU) )
       yc->kRStartp--;
@@ -2679,7 +2672,7 @@ KanaDeletePrevious(/* カーソルの左の文字の削除 */
     /* ローマ字1文字に対応する仮名を消したときは最初からSENTOUである */
     yc->kAttr[yc->kRStartp] |= prevflag;
     yc->n_susp_chars = 0; /* とりあえずクリアしておく */
-    makePhonoOnBuffer(d, yc, (wchar_t)0, 0, 0);
+    makePhonoOnBuffer(d, yc, (cannawc)0, 0, 0);
     /* 以前は常にフラグを下げていたが、未変換ローマ字が残っているときは
      * フラグを下げないことにする */
     if (yc->kRStartp == yc->kCurs)
@@ -2717,9 +2710,9 @@ KanaDeletePrevious(/* カーソルの左の文字の削除 */
       }
     }
     else {
-      romajiReplace(-howManyDelete, (wchar_t *)NULL, 0, 0);
+      romajiReplace(-howManyDelete, (cannawc *)NULL, 0, 0);
     }
-    kanaReplace(-howManyDelete, (wchar_t *)NULL, 0, 0);
+    kanaReplace(-howManyDelete, (cannawc *)NULL, 0, 0);
     if ((yc->rAttr[yc->rCurs] & SENTOU) && yc->kRStartp == yc->kCurs) {
       /* 未変換のローマ字を消してしまったので、次に入力したローマ字は
        * SENTOUになる方が自然だろう
@@ -2806,7 +2799,7 @@ YomiDeleteNext(/* カーソル上の文字の削除 */
       yc->kAttr[yc->kCurs + howManyDelete] |= SENTOU;
     }
   }
-  kanaReplace(howManyDelete, (wchar_t *)NULL, 0, 0);
+  kanaReplace(howManyDelete, (cannawc *)NULL, 0, 0);
   /* ここまで削除処理 */
 
   if (yc->cStartp < yc->kEndp) { /* 読みがまだある */
@@ -2852,8 +2845,8 @@ YomiKillToEndOfLine(  /* カーソルから右のすべての文字の削除 */
 {
   yomiContext yc = (yomiContext)d->modec;
 
-  romajiReplace (yc->rEndp - yc->rCurs, (wchar_t *)NULL, 0, 0);
-  kanaReplace   (yc->kEndp - yc->kCurs, (wchar_t *)NULL, 0, 0);
+  romajiReplace (yc->rEndp - yc->rCurs, (cannawc *)NULL, 0, 0);
+  kanaReplace   (yc->kEndp - yc->kCurs, (cannawc *)NULL, 0, 0);
 
   fitmarks(yc);
 
@@ -3090,8 +3083,8 @@ mapAsKuten(uiContext d)
   yomiContext yc = (yomiContext)d->modec;
   int i, j, ch, len, clen, kanalen, pos;
   char tmpbuf[4];
-  wchar_t *hexbuf;
-  wchar_t buf[2];
+  cannawc *hexbuf;
+  cannawc buf[2];
   static int allowTwoByte = 1;
 
   tmpbuf[0] = tmpbuf[1] = tmpbuf[2] = tmpbuf[3] = '\0';
@@ -3182,8 +3175,8 @@ mapAsHex(uiContext d)
   yomiContext yc = (yomiContext)d->modec;
   int i, ch, len = 4, clen, kanalen, pos;
   char tmpbuf[8], *a;
-  wchar_t *hexbuf;
-  wchar_t buf[2];
+  cannawc *hexbuf;
+  cannawc buf[2];
   static int allowTwoByte = 1;
 
   if (yc->kCurs < yc->cmark) {
@@ -3357,11 +3350,11 @@ ConvertAsHex(uiContext d)
 */
 
 int
-cvtAsHex(uiContext d, wchar_t *buf, wchar_t *hexbuf, int hexlen)
+cvtAsHex(uiContext d, cannawc *buf, cannawc *hexbuf, int hexlen)
 {
   int i;
   char tmpbuf[5], *a, *b;
-  wchar_t rch;
+  cannawc rch;
   
   if (hexlen != 4) { /* 入力された文字列の長さが４文字でないのであれば変換
 			してあげない */
@@ -3416,7 +3409,7 @@ static void
 replaceSup2(int ind, int n)
 {
   int i;
-  wchar_t *temp, **p;
+  cannawc *temp, **p;
 
   if (ind < 0)
     return;
@@ -3448,7 +3441,7 @@ everySupkey(uiContext d, int retval, mode_context env)
 /* ARGSUSED */
 {
   ichiranContext ic = (ichiranContext)d->modec;
-  wchar_t *cur;
+  cannawc *cur;
 
   cur = ic->allkouho[*(ic->curIkouho)];
   d->kanji_status_return->revPos = 0;
@@ -3672,7 +3665,7 @@ YomiHenkan(uiContext d)
   }
   yc->minorMode = CANNA_MODE_TankouhoMode;
   yc->kouhoCount = 1;
-  if (doHenkan(d, 0, (wchar_t *)0) < 0) {
+  if (doHenkan(d, 0, (cannawc *)0) < 0) {
     makeGLineMessageFromString(d, jrKanjiError);
     return TanMuhenkan(d);
   }
@@ -3996,14 +3989,14 @@ exitJishu(uiContext d)
   int len, srclen, i, pos;
   BYTE jishu, jishu_case, head = 1;
   int jishu_kEndp, jishu_rEndp;
-  int (*func1)(wchar_t *, int, wchar_t *, int);
-  int (*func2)(wchar_t *, int, wchar_t *, int);
+  int (*func1)(cannawc *, int, cannawc *, int);
+  int (*func2)(cannawc *, int, cannawc *, int);
   long savedgf;
-  wchar_t *buf, *p;
+  cannawc *buf, *p;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
-  wchar_t xxxx[1024];
+  cannawc xxxx[1024];
 #else
-  wchar_t *xxxx = (wchar_t *)malloc(sizeof(wchar_t) * 1024);
+  cannawc *xxxx = (cannawc *)malloc(sizeof(cannawc) * 1024);
   if (!xxxx) {
     return 0;
   }
@@ -4057,7 +4050,7 @@ exitJishu(uiContext d)
 	kPos2rPos(yc, j, i, &yc->rStartp, &yc->rCurs);
 	yc->kRStartp = j;
 	yc->kCurs = i;
-	makePhonoOnBuffer(d, yc, (wchar_t)0, RK_FLUSH, 0);
+	makePhonoOnBuffer(d, yc, (cannawc)0, RK_FLUSH, 0);
 	jishu_kEndp += yc->kCurs - i;
 	i = yc->kCurs;
       }
@@ -4111,7 +4104,7 @@ exitJishu(uiContext d)
 	}
       }
     }
-    xxxx[i - pos] = (wchar_t)0;
+    xxxx[i - pos] = (cannawc)0;
 #if 0
     if (jishu_case == CANNA_JISHU_CAPITALIZE) {
       xxxx[0] = WToupper(xxxx[0]);
@@ -4163,7 +4156,7 @@ exitJishu(uiContext d)
       if (yc->kRStartp == yc->kCurs - 1) {
 	yc->kAttr[yc->kRStartp] |= SENTOU;
       }
-      makePhonoOnBuffer(d, yc, (wchar_t)0, RK_FLUSH, 0);
+      makePhonoOnBuffer(d, yc, (cannawc)0, RK_FLUSH, 0);
     }
     break;
 
@@ -4198,7 +4191,7 @@ YomiJishu( /* 読みモードから直接字種モードへ */
     yc->status |= CHIKUJI_OVERWRAP;
     moveToChikujiTanMode(d);
   }
-  else if (! RomajiFlushYomi(d, (wchar_t *)NULL, 0)) {
+  else if (! RomajiFlushYomi(d, (cannawc *)NULL, 0)) {
     d->more.todo = 1;
     d->more.ch = d->ch;
     d->more.fnum = 0;    /* 上の ch で示される処理をせよ */
@@ -4350,7 +4343,7 @@ YomiMark(uiContext d)
     }
     if (rp || rc) {
       int rs, re, offset;
-      wchar_t space2[2];
+      cannawc space2[2];
 
       kPos2rPos(yc, rp, rc, &rs, &re);
       switch (yc->englishtype) {
@@ -4368,8 +4361,8 @@ YomiMark(uiContext d)
       case CANNA_ENG_ENG2:
 	offset = yc->kCurs - rc;
 	yc->kCurs -= offset;
-	space2[0] = (wchar_t)' ';
-	space2[1] = (wchar_t)' ';
+	space2[0] = (cannawc)' ';
+	space2[1] = (cannawc)' ';
 	kanaReplace(rp - rc, space2, 2, HENKANSUMI | GAIRAIGO);
 	yc->kAttr[yc->kCurs - 2] |= SENTOU;
 	yc->kCurs--;
@@ -4409,33 +4402,33 @@ Yomisearchfunc(uiContext d, KanjiMode mode, int whattodo, int key, int fnum)
   }
 
   if (fnum == 0 && cannaconf.romaji_yuusen && yc) { /* もし、優先なら */
-    wchar_t nextroma;
+    cannawc nextroma;
     
     if (key < 0x80) {
-      nextroma = (wchar_t)key;
+      nextroma = (cannawc)key;
     }
 #ifdef USE_ROMKANATABLE_FOR_KANAKEY
     else if (0xa0 < key && key < 0xe0) {
       int check;
       nextroma = key2wchar(key, &check);
       if (!check)
-	nextroma = (wchar_t)-1;
+	nextroma = (cannawc)-1;
     }
 #endif
     else {
-      nextroma = (wchar_t)-1;
+      nextroma = (cannawc)-1;
     }
     len = yc->kCurs - yc->kRStartp;
     fnum = mode->keytbl[key];
     if (fnum != CANNA_FN_FunctionalInsert && len > 0 &&
-	nextroma != (wchar_t)-1) {
+	nextroma != (cannawc)-1) {
       int n, m, t, flag, prevrule;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
-      wchar_t kana[128], roma[128];
+      cannawc kana[128], roma[128];
 #else
-      wchar_t *kana, *roma;
-      kana = (wchar_t *)malloc(sizeof(wchar_t) * 128);
-      roma = (wchar_t *)malloc(sizeof(wchar_t) * 128);
+      cannawc *kana, *roma;
+      kana = (cannawc *)malloc(sizeof(cannawc) * 128);
+      roma = (cannawc *)malloc(sizeof(cannawc) * 128);
       if (!kana || !roma) {
 	if (kana) {
 	  (void)free((char *)kana);
@@ -4483,14 +4476,14 @@ trimYomi(uiContext d, int sy, int ey, int sr, int er)
   yc->kCurs = ey;
   yc->rCurs = er;
 
-  romajiReplace (yc->rEndp - er, (wchar_t *)NULL, 0, 0);
-  kanaReplace   (yc->kEndp - ey, (wchar_t *)NULL, 0, 0);
+  romajiReplace (yc->rEndp - er, (cannawc *)NULL, 0, 0);
+  kanaReplace   (yc->kEndp - ey, (cannawc *)NULL, 0, 0);
 
   yc->kCurs = sy;
   yc->rCurs = sr;
 
-  romajiReplace (-sr, (wchar_t *)NULL, 0, 0);
-  kanaReplace   (-sy, (wchar_t *)NULL, 0, 0);
+  romajiReplace (-sr, (cannawc *)NULL, 0, 0);
+  kanaReplace   (-sy, (cannawc *)NULL, 0, 0);
 }
 
 #if 0 /* unused */
@@ -4498,7 +4491,7 @@ static int
 TbBubunKakutei(uiContext d)
 {
   tanContext tan, tc = (tanContext)d->modec;
-  wchar_t *s = d->buffer_return, *e = s + d->n_buffer;
+  cannawc *s = d->buffer_return, *e = s + d->n_buffer;
   int len;
 
   tan = tc;
@@ -4523,7 +4516,7 @@ TanBubunKakutei(uiContext d)
   int len;
   tanContext tan;
   yomiContext yc = (yomiContext)d->modec;
-  wchar_t *s = d->buffer_return, *e = s + d->n_buffer;
+  cannawc *s = d->buffer_return, *e = s + d->n_buffer;
 
   if (yc->id == YOMI_CONTEXT) {
     doTanConvertTb(d, yc);
@@ -4552,14 +4545,14 @@ TanBubunKakutei(uiContext d)
 int
 TanBubunKakutei(uiContext d)
 {
-  wchar_t *ptr = d->buffer_return, *eptr = ptr + d->n_buffer;
+  cannawc *ptr = d->buffer_return, *eptr = ptr + d->n_buffer;
   yomiContext yc = (yomiContext)d->modec;
   tanContext tan;
   int i, j, n, l = 0, len, con, ret = 0;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
-  wchar_t tmpbuf[ROMEBUFSIZE];
+  cannawc tmpbuf[ROMEBUFSIZE];
 #else
-  wchar_t *tmpbuf = (wchar_t *)malloc(sizeof(wchar_t) * ROMEBUFSIZE);
+  cannawc *tmpbuf = (cannawc *)malloc(sizeof(cannawc) * ROMEBUFSIZE);
   if (!tmpbuf) {
     return 0;
   }
@@ -4624,9 +4617,9 @@ TanBubunKakutei(uiContext d)
     }
   }
   yc->rStartp = yc->rCurs = j;
-  romajiReplace(-j, (wchar_t *)NULL, 0, 0);
+  romajiReplace(-j, (cannawc *)NULL, 0, 0);
   yc->kRStartp = yc->kCurs = i;
-  kanaReplace(-i, (wchar_t *)NULL, 0, 0);
+  kanaReplace(-i, (cannawc *)NULL, 0, 0);
 
   if (RkwEndBun(yc->context, cannaconf.Gakushu ? 1 : 0) == -1) {
     jrKanjiError = "\244\253\244\312\264\301\273\372\312\321\264\271\244\316"
@@ -4690,14 +4683,14 @@ removeKana(uiContext d, yomiContext yc, int k, int r)
 
   offs = yc->kCurs - k;
   yc->kCurs = k;
-  kanaReplace(-k, (wchar_t *)NULL, 0, 0);
+  kanaReplace(-k, (cannawc *)NULL, 0, 0);
   if (offs > 0) {
     yc->kCurs = offs;
   }
   yc->cmark = yc->kRStartp = yc->kCurs;
   offs = yc->rCurs - r;
   yc->rCurs = r;
-  romajiReplace(-r, (wchar_t *)NULL, 0, 0);
+  romajiReplace(-r, (cannawc *)NULL, 0, 0);
   if (offs > 0) {
     yc->rCurs = offs;
   }
@@ -4831,14 +4824,6 @@ YomiCapitalize(uiContext d)
  ・その他エラーチェック
 
  */
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/
 
 #include "yomimap.h"
 /* vim: set sw=2: */

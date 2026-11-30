@@ -29,15 +29,6 @@
 #include <sys/times.h>
 #endif /* MEASURE_TIME */
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
-
-
 
 static void clearHenkanContent(yomiContext);
 
@@ -80,7 +71,7 @@ static int
 restoreChikujiYomi(uiContext d, int old)
 {
   yomiContext yc = (yomiContext)d->modec;
-  wchar_t *s = d->buffer_return, *e = s + d->n_buffer;
+  cannawc *s = d->buffer_return, *e = s + d->n_buffer;
   RkStat stat;
   int len, i, j, yomilen, ll = 0, m = 0, n = 0, recalc = 0;
 
@@ -116,7 +107,7 @@ restoreChikujiYomi(uiContext d, int old)
       }
       d->nbytes = s - d->buffer_return;
       if (s < e) {
-	*s++ = (wchar_t)'\0';
+	*s++ = (cannawc)'\0';
       }
 
       if (RkwRemoveBun(yc->context, cannaconf.Gakushu ? 1 : 0) == -1) {
@@ -131,14 +122,14 @@ restoreChikujiYomi(uiContext d, int old)
 	len = xString(yc->kana_buffer, ll, s, e);
 	s += len;
 	if (s < e) {
-	  *s++ = (wchar_t)'\0';
+	  *s++ = (cannawc)'\0';
 	}
 	if (yomiInfoLevel > 1) {
 	  len = xString(yc->romaji_buffer, j, s, e);
 	  s += len;
 	}
 	if (s < e) {
-	  *s++ = (wchar_t)'\0';
+	  *s++ = (cannawc)'\0';
 	}
       }
       
@@ -254,7 +245,7 @@ chikujiSubstYomi(uiContext d)
       abandonContext(d, yc);
       return(-1);
     }
-    if (RkwBgnBun(yc->context, (wchar_t *)0, 1,
+    if (RkwBgnBun(yc->context, (cannawc *)0, 1,
                     RK_XFER << RK_XFERBITS | RK_KFER) == NG) {
     substError:
       jrKanjiError = "\303\340\274\241\274\253\306\260\312\321\264\271\244\313"
@@ -310,7 +301,7 @@ ChikujiTanDeletePrevious(uiContext d)
     return d->nbytes;
   }
   if (RkwSubstYomi(yc->context, 0, yc->ye - yc->cStartp,
-                                    (wchar_t *)0, 0) == NG) {
+                                    (cannawc *)0, 0) == NG) {
     /* 読みで残っている分を逐次のデータから消す */
     (void)makeRkError(d, "\306\311\244\337\244\313\314\341\244\271\244\263"
 	"\244\310\244\254\244\307\244\255\244\336\244\273\244\363");
@@ -323,7 +314,7 @@ ChikujiTanDeletePrevious(uiContext d)
     /* カレント文節から後ろを読みに戻すための準備 */
     if (RkwGoTo(yc->context, i) == NG
 	|| RkwGetStat(yc->context, &stat) == NG
-	|| RkwStoreYomi(yc->context, (wchar_t *)0, 0) == NG) {
+	|| RkwStoreYomi(yc->context, (cannawc *)0, 0) == NG) {
       (void)makeRkError(d, "\306\311\244\337\244\313\314\341\244\271\244\263"
 	"\244\310\244\254\244\307\244\255\244\336\244\273\244\363");
                            /* 読みに戻すことができません */
@@ -524,7 +515,7 @@ ChikujiYomiDeletePrevious(uiContext d)
     }
     else {
       if (RkwSubstYomi(yc->context, 0, yc->ye - yc->cStartp,
-                                        (wchar_t *)0, 0) == NG) {
+                                        (cannawc *)0, 0) == NG) {
 	(void)makeRkError(d, "\306\311\244\337\244\313\314\341\244\271\244\263"
 	"\244\310\244\254\244\307\244\255\244\336\244\273\244\363");
                              /* 読みに戻すことができません */
@@ -536,7 +527,7 @@ ChikujiYomiDeletePrevious(uiContext d)
       for (i = yc->nbunsetsu - 1; i >= yc->curbun; i--) {
 	if (RkwGoTo(yc->context, i) == NG ||
 	    RkwGetStat(yc->context, &stat) == NG ||
-	    RkwStoreYomi(yc->context, (wchar_t *)0, 0) == NG) {
+	    RkwStoreYomi(yc->context, (cannawc *)0, 0) == NG) {
 	  return makeRkError(d, "\306\311\244\337\244\313\314\341\244\271"
 	"\244\263\244\310\244\254\244\307\244\255\244\336\244\273\244\363");
                                 /* 読みに戻すことができません */
@@ -774,13 +765,5 @@ ChikujiMuhenkan(uiContext d)
   makeKanjiStatusReturn(d, yc);
   return 0;
 }
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/
 
 #include "chikujimap.h"

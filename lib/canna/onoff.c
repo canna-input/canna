@@ -24,22 +24,15 @@
 #include	<errno.h>
 #include	"canna.h"
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 #ifndef NO_EXTEND_MENU
 #define ICHISIZE 9
 
 static int makeOnOffIchiran(uiContext, int, int, int, unsigned char *);
 
-static wchar_t *black;
-static wchar_t *white;
-static wchar_t *space;
+static cannawc *black;
+static cannawc *white;
+static cannawc *space;
 
 int
 initOnoffTable(void)
@@ -71,7 +64,7 @@ popOnOffMode(uiContext d)
  * ¸õÊä°ìÍ÷¹Ô¤òºî¤ë
  */
 int
-selectOnOff(uiContext d, wchar_t **buf, int *ck, int nelem, int bangomax,
+selectOnOff(uiContext d, cannawc **buf, int *ck, int nelem, int bangomax,
             int currentkouho, unsigned char *status,
             canna_callback_t everyTimeCallback,
             canna_callback_t exitCallback,
@@ -123,7 +116,7 @@ static int
 makeOnOffIchiran(uiContext d, int nelem, int bangomax, int currentkouho, unsigned char *status)
 {
   ichiranContext oc = (ichiranContext)d->modec;
-  wchar_t **kkptr, *kptr, *gptr, *svgptr;
+  cannawc **kkptr, *kptr, *gptr, *svgptr;
   int ko, lnko, cn = 0, svcn, line = 0, dn = 0, svdn;
 
   oc->nIkouho = nelem;	/* ¸õÊä¤Î¿ô */
@@ -145,7 +138,7 @@ makeOnOffIchiran(uiContext d, int nelem, int bangomax, int currentkouho, unsigne
   /* glineinfo¤Èkouhoinfo¤òºî¤ë */
   /* 
    ¡öglineinfo¡ö
-      int glkosu   : int glhead     : int gllen  : wchar_t *gldata
+      int glkosu   : int glhead     : int gllen  : cannawc *gldata
       £±¹Ô¤Î¸õÊä¿ô : ÀèÆ¬¸õÊä¤¬     : £±¹Ô¤ÎÄ¹¤µ : ¸õÊä°ìÍ÷¹Ô¤ÎÊ¸»úÎó
                    : ²¿ÈÖÌÜ¤Î¸õÊä¤« :
    -------------------------------------------------------------------------
@@ -153,7 +146,7 @@ makeOnOffIchiran(uiContext d, int nelem, int bangomax, int currentkouho, unsigne
    1 | 4           : 6              : 16         : £±¿Ã£²¿²£³¿­£´¿Ä
 
     ¡ökouhoinfo¡ö
-      int khretsu  : int khpoint  : wchar_t *khdata
+      int khretsu  : int khpoint  : cannawc *khdata
       ¤Ê¤óÎóÌÜ¤Ë   : ¹Ô¤ÎÀèÆ¬¤«¤é : ¸õÊä¤ÎÊ¸»úÎó
       ¤¢¤ë¸õÊä¤«   : ²¿¥Ð¥¤¥ÈÌÜ¤« :
    -------------------------------------------------------------------------
@@ -230,18 +223,18 @@ makeOnOffIchiran(uiContext d, int nelem, int bangomax, int currentkouho, unsigne
       }
     }
     /* £±¹Ô½ª¤ï¤ê */
-    *gptr++ = (wchar_t)0;
+    *gptr++ = (cannawc)0;
     oc->glineifp[line].glkosu = lnko;
     oc->glineifp[line].gllen = WStrlen(oc->glineifp[line].gldata);
   }
   /* ºÇ¸å¤ËNULL¤òÆþ¤ì¤ë */
   oc->kouhoifp[ko].khretsu = 0;
   oc->kouhoifp[ko].khpoint = 0;
-  oc->kouhoifp[ko].khdata  = (wchar_t *)NULL;
+  oc->kouhoifp[ko].khdata  = (cannawc *)NULL;
   oc->glineifp[line].glkosu  = 0;
   oc->glineifp[line].glhead  = 0;
   oc->glineifp[line].gllen   = 0;
-  oc->glineifp[line].gldata  = (wchar_t *)NULL;
+  oc->glineifp[line].gldata  = (cannawc *)NULL;
 
 #if defined(DEBUG)
   if (iroha_debug) {
@@ -266,7 +259,7 @@ OnOffSelect(uiContext d)
   ichiranContext oc = (ichiranContext)d->modec;
   mountContext mc = (mountContext)oc->next;
   int point, retval = 0;
-  wchar_t *gline;
+  cannawc *gline;
 
   /* mountNewStatus ¤òÊÑ¹¹¤¹¤ë (1¢ª0, 0¢ª1) */
   if(mc->mountNewStatus[*(oc->curIkouho)])
@@ -324,13 +317,5 @@ OnOffKakutei(uiContext d)
   return(retval);
 }
 #endif /* NO_EXTEND_MENU */
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/
 
 #include	"onoffmap.h"

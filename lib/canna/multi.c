@@ -24,13 +24,6 @@
 #include "canna.h"
 #include <canna/mfdef.h>
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 #define NONE CANNA_FN_Undefined
 
@@ -129,9 +122,9 @@ _DoFuncSequence( /* 複数の機能の割り当て */
   int res, total_res, ginfo = 0;
   int prevEchoLen = -1, prevRevPos, prevRevLen;
   int prevGEchoLen, prevGRevPos, prevGRevLen;
-  wchar_t *prevEcho, *prevGEcho;
+  cannawc *prevEcho, *prevGEcho;
   BYTE *p;
-  wchar_t *malloc_echo = (wchar_t *)0, *malloc_gline = (wchar_t *)0;
+  cannawc *malloc_echo = (cannawc *)0, *malloc_gline = (cannawc *)0;
 
   if (key == 0) {
     key = (BYTE)d->ch;
@@ -163,13 +156,13 @@ _DoFuncSequence( /* 複数の機能の割り当て */
 	/* データは d->genbuf にあるね */
 	if (!malloc_echo &&
 	    !(malloc_echo =
-	      (wchar_t *)malloc(ROMEBUFSIZE * sizeof(wchar_t)))) {
+	      (cannawc *)malloc(ROMEBUFSIZE * sizeof(cannawc)))) {
 	  res = -1; /* エラーがもともと返って来たということにする */
 	}
 	else {
 	  prevEcho = malloc_echo;
 	  WStrncpy(prevEcho, d->kanji_status_return->echoStr, prevEchoLen);
-	  prevEcho[prevEchoLen] = (wchar_t)0;
+	  prevEcho[prevEchoLen] = (cannawc)0;
 	  d->kanji_status_return->echoStr = prevEcho;
 	}
       }
@@ -184,14 +177,14 @@ _DoFuncSequence( /* 複数の機能の割り当て */
 	/* データは d->genbuf にあるね */
 	if (!malloc_gline &&
 	    !(malloc_gline =
-	      (wchar_t *)malloc(ROMEBUFSIZE * sizeof(wchar_t)))) {
+	      (cannawc *)malloc(ROMEBUFSIZE * sizeof(cannawc)))) {
 	  res = -1; /* エラーがもともと返って来たということにする */
 	}
 	else {
 	  prevGEcho = malloc_gline;
 	  WStrncpy(prevGEcho, d->kanji_status_return->gline.line,
 		   prevGEchoLen);
-	  prevGEcho[prevGEchoLen] = (wchar_t)0;
+	  prevGEcho[prevGEchoLen] = (cannawc)0;
 	  d->kanji_status_return->gline.line = prevGEcho;
 	  d->kanji_status_return->info &= ~KanjiGLineInfo;
 	}
@@ -210,7 +203,7 @@ _DoFuncSequence( /* 複数の機能の割り当て */
   d->flags |= MULTI_SEQUENCE_EXECUTED;
   if (malloc_echo) {
     WStrncpy(d->genbuf, prevEcho, prevEchoLen);
-    d->genbuf[prevEchoLen] = (wchar_t)0;
+    d->genbuf[prevEchoLen] = (cannawc)0;
     free((char *)malloc_echo); /* 多分 malloc_echo が prevEcho かも */
     prevEcho = d->genbuf;
   }
@@ -221,7 +214,7 @@ _DoFuncSequence( /* 複数の機能の割り当て */
   if (ginfo) {
     if (malloc_gline) {
       WStrncpy(d->genbuf, prevGEcho, prevGEchoLen);
-      d->genbuf[prevGEchoLen] = (wchar_t)0;
+      d->genbuf[prevGEchoLen] = (cannawc)0;
       free((char *)malloc_gline); /* 多分 malloc_gline が prevGEcho かも */
       prevGEcho = d->genbuf;
     }
@@ -293,11 +286,3 @@ multiSequenceFunc(uiContext d, KanjiMode mode, int whattodo, int key, int fnum)
   }
   return NothingForGLineWithBeep(d);  /* 登録していないキーを押した */
 }
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/

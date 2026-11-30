@@ -25,13 +25,6 @@
 #include <canna/mfdef.h>
 #include <sys/types.h>
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 #define ACTHASHTABLESIZE 64
 #define KEYHASHTABLESIZE 16
@@ -55,11 +48,11 @@
 
 
 exp(int)
-wcKanjiString(const int context_id, const int ch, wchar_t *buffer_return, const int nbuffer, wcKanjiStatus *kanji_status_return)
+wcKanjiString(const int context_id, const int ch, cannawc *buffer_return, const int nbuffer, wcKanjiStatus *kanji_status_return)
 {
   int res;
 
-  *buffer_return = (wchar_t)ch;
+  *buffer_return = (cannawc)ch;
 
   res = XwcLookupKanji2((unsigned int)0, (unsigned int)context_id,
 			buffer_return, nbuffer,
@@ -96,7 +89,7 @@ newUiContext(unsigned int dpy, unsigned int win)
 
 
 int
-XwcLookupKanji2(unsigned int dpy, unsigned int win, wchar_t *buffer_return, int nbuffer, int nbytes, int functionalChar, wcKanjiStatus *kanji_status_return)
+XwcLookupKanji2(unsigned int dpy, unsigned int win, cannawc *buffer_return, int nbuffer, int nbytes, int functionalChar, wcKanjiStatus *kanji_status_return)
 {
   uiContext d;
   int retval;
@@ -234,11 +227,3 @@ popCallback(uiContext d)
   d->cb = oldCB->next;
   free(oldCB);
 }
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/

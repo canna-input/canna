@@ -23,13 +23,6 @@
 
 #include	"canna.h"
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 #define BYTE1		84	/* JISコード表の第一バイトの数 */
 #define BYTE2		94	/* JISコード表の第二バイトの数 */
@@ -162,7 +155,7 @@ static void
 makeKigoGlineStatus(uiContext d)
 {
   ichiranContext kc = (ichiranContext)d->modec;
-  wchar_t *gptr;
+  cannawc *gptr;
   char xxx[3];
   char *yyy = xxx;
   int  i, b1, b2;
@@ -191,14 +184,14 @@ makeKigoGlineStatus(uiContext d)
 /* 記号一覧用のglineinfoとkouhoinfoを作る
  *
  * ＊glineinfo＊
- *    int glkosu   : int glhead     : int gllen  : wchar_t *gldata
+ *    int glkosu   : int glhead     : int gllen  : cannawc *gldata
  *    １行の候補数 : 先頭記号が     : １行の長さ : 記号一覧行の文字列
  *                 : 何番目の記号か :
  * -------------------------------------------------------------------------
  * 0 | 6           : 0              : 24         : １☆２★３○４●５◎６□
  *
  *  ＊kouhoinfo＊
- *    int khretsu  : int khpoint  : wchar_t *khdata
+ *    int khretsu  : int khpoint  : cannawc *khdata
  *    未使用       : 行の先頭から : 記号の文字
  *                 : 何バイト目か :
  * -------------------------------------------------------------------------
@@ -216,7 +209,7 @@ static int
 makeKigoInfo(uiContext d, int headkouho)
 {
   ichiranContext kc = (ichiranContext)d->modec;
-  wchar_t *gptr;
+  cannawc *gptr;
   int  i, b1, b2, lnko, cn;
   int  byte1hex = 0xa1;
   int  byte2hex = 0xa1;
@@ -271,7 +264,7 @@ makeKigoInfo(uiContext d, int headkouho)
     }
     b2 = 0;
   }
-  *gptr = (wchar_t)0;
+  *gptr = (cannawc)0;
   kc->glineifp->glkosu = lnko;
   kc->glineifp->gllen = WStrlen(kc->glineifp->gldata);
 
@@ -597,7 +590,7 @@ KigoKakutei(uiContext d)
     d->nbytes = KIGOSIZE;
     WStrncpy(d->buffer_return, kc->kouhoifp[*(kc->curIkouho)].khdata, 
 	    d->nbytes);
-    d->buffer_return[KIGOSIZE] = (wchar_t)0;
+    d->buffer_return[KIGOSIZE] = (cannawc)0;
   }
   else {
     d->nbytes = 0;
@@ -684,13 +677,5 @@ KigoQuit(uiContext d)
   return 0;
 }
 #endif /* NO_EXTEND_MENU */
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/
 
 #include	"kigomap.h"

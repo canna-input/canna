@@ -160,14 +160,6 @@ static list getatmz(char *);
 #endif
 
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
-
 
 int
 clisp_init(void)
@@ -3096,7 +3088,7 @@ Ldefmode(void)
       extrafunc->fnum = CANNA_FN_MAX_FUNC + nothermodes;
 
     /* デフォルトの設定 */
-    extrafunc->display_name = (wchar_t *)NULL;
+    extrafunc->display_name = (cannawc *)NULL;
     extrafunc->u.modeptr = (newmode *)malloc(sizeof(newmode));
     if (extrafunc->u.modeptr) {
       KanjiMode kanjimode;
@@ -3234,7 +3226,7 @@ Ldefsym(void)
 {
   list form, res, e;
   int i, ncand, group;
-  wchar_t cand[1024], *p, *mcand, **acand, key, xkey;
+  cannawc cand[1024], *p, *mcand, **acand, key, xkey;
   int mcandsize;
 
   form = sp[0];
@@ -3279,9 +3271,9 @@ Ldefsym(void)
       /* NOTREACHED */
     }
     /* The following lines are for xkey translation rule */
-    key = (wchar_t)xnum(car(form));
+    key = (cannawc)xnum(car(form));
     if (numberp(car(cdr(form)))) {
-      xkey = (wchar_t)xnum(car(cdr(form)));
+      xkey = (cannawc)xnum(car(cdr(form)));
       form = cdr(form);
     }
     else {
@@ -3297,16 +3289,16 @@ Ldefsym(void)
       }
       len = MBstowcs(p, xstring(e), 1024 - (p - cand));
       p += len;
-      *p++ = (wchar_t)0;
+      *p++ = (cannawc)0;
     }
-    *p++ = (wchar_t)0;
+    *p++ = (cannawc)0;
     mcandsize = p - cand;
-    mcand = (wchar_t *)malloc(mcandsize * sizeof(wchar_t));
+    mcand = (cannawc *)malloc(mcandsize * sizeof(cannawc));
     if (mcand == 0) {
       error("Insufficient memory", NON);
       /* NOTREACHED */
     }
-    acand = (wchar_t **)calloc(ncand + 1, sizeof(wchar_t *));
+    acand = (cannawc **)calloc(ncand + 1, sizeof(cannawc *));
     if (acand == 0) {
       free(mcand);
       error("Insufficient memory", NON);
@@ -3484,7 +3476,7 @@ Ldefselection(void)
 {
   list form, sym, e, e2, md, kigo_list, buf;
   int i, len, cs, nkigo_data = 0, kigolen = 0;
-  wchar_t *p, *kigo_str, **akigo_data;
+  cannawc *p, *kigo_str, **akigo_data;
   extraFunc *extrafunc = (extraFunc *)0;
 
   form = sp[0];
@@ -3589,7 +3581,7 @@ Ldefselection(void)
     }
   }
 
-  kigo_str = (wchar_t *)malloc(kigolen * sizeof(wchar_t));
+  kigo_str = (cannawc *)malloc(kigolen * sizeof(cannawc));
   if (!kigo_str) {
     error("Insufficient memory ", NON);
     /* NOTREACHED */
@@ -3616,7 +3608,7 @@ Ldefselection(void)
         ww[cs] = '\0';
         len = MBstowcs(p, ww, kigolen - (p - kigo_str));
         p += len;
-        *p++ = (wchar_t)0;
+        *p++ = (cannawc)0;
         ww += cs;
         ww[0] = bak;
       }
@@ -3637,12 +3629,12 @@ Ldefselection(void)
       }
       len = MBstowcs(p, xxp, kigolen - (p - kigo_str));
       p += len;
-      *p++ = (wchar_t)0;
+      *p++ = (cannawc)0;
       kigo_list = cdr(kigo_list);
     }
   }
 
-  akigo_data = (wchar_t **)calloc(nkigo_data + 1, sizeof(wchar_t *));
+  akigo_data = (cannawc **)calloc(nkigo_data + 1, sizeof(cannawc *));
   if (akigo_data == 0) {
     free(kigo_str);
     error("Insufficient memory", NON);
@@ -3687,7 +3679,7 @@ Ldefselection(void)
     extrafunc->display_name = WString(xstring(md));
   }
   else {
-    extrafunc->display_name = (wchar_t *)0;
+    extrafunc->display_name = (cannawc *)0;
   }
 
   extrafunc->keyword = EXTRA_FUNC_DEFSELECTION;
@@ -3713,10 +3705,10 @@ Ldefmenu(void)
   list form, sym, e;
   extraFunc *extrafunc = (extraFunc *)0;
   int i, n, clen, len;
-  wchar_t foo[512];
+  cannawc foo[512];
   menustruct *men;
   menuitem *menubody;
-  wchar_t *wp, **wpp;
+  cannawc *wp, **wpp;
 
   form = sp[0];
   if (atom(form) || atom(cdr(form))) {
@@ -3769,7 +3761,7 @@ Ldefmenu(void)
       symbolpointer(sym)->fid =
 	extrafunc->fnum = CANNA_FN_MAX_FUNC + nothermodes;
       extrafunc->keyword = EXTRA_FUNC_DEFMENU;
-      extrafunc->display_name = (wchar_t *)0;
+      extrafunc->display_name = (cannawc *)0;
       extrafunc->u.menuptr = men;
 
       extrafunc->next = extrafuncp;
@@ -4564,12 +4556,4 @@ defatms(void)
   HYPHEN	= getatmz("-");
   symbolpointer(T)->value = T;
 }
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/
 /* vim: set sw=2: */

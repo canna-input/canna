@@ -25,13 +25,6 @@
 #include	<errno.h>
 #include 	"canna.h"
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 /* cfunc mountContext
  *
@@ -480,7 +473,7 @@ dicMount(uiContext d)
   ichiranContext oc;
   mountContext mc;
   int retval = 0, currentkouho = 0, nelem;
-  wchar_t *xxxx[100];
+  cannawc *xxxx[100];
   yomiContext yc = (yomiContext)d->modec;
 
   if (yc->generalFlags & CANNA_YOMI_CHGMODE_INHIBITTED) {
@@ -541,7 +534,7 @@ dicMount(uiContext d)
 
   /* 候補一覧行が狭くて候補一覧が出せない */
   if(oc->tooSmall) {
-    wchar_t p[512];
+    cannawc p[512];
 
     ichiranFin(d);
     popCallback(d); /* OnOff をポップ */
@@ -564,13 +557,5 @@ dicMount(uiContext d)
 
   return(retval);
 }
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/
 
 #endif /* NO_EXTEND_MENU */

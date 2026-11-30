@@ -24,13 +24,6 @@
 /* LINTLIBRARY */
 #include "canna.h"
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 /* RkCvtZen
  *	hankaku moji wo zenkaku moji ni suru 
@@ -691,7 +684,7 @@ RkCvtSuuji(unsigned char *dst, int maxdst, unsigned char *src, int maxsrc, int f
 #define CBUFSIZE     512
 
 int
-RkwCvtHan(wchar_t *dst, int maxdst, wchar_t *src, int srclen)
+RkwCvtHan(cannawc *dst, int maxdst, cannawc *src, int srclen)
 {
   int len = 0;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
@@ -726,7 +719,7 @@ RkwCvtHan(wchar_t *dst, int maxdst, wchar_t *src, int srclen)
 }
 
 int
-RkwCvtHira(wchar_t *dst, int maxdst, wchar_t *src, int srclen)
+RkwCvtHira(cannawc *dst, int maxdst, cannawc *src, int srclen)
 {
   int len = 0;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
@@ -762,7 +755,7 @@ RkwCvtHira(wchar_t *dst, int maxdst, wchar_t *src, int srclen)
 }
   
 int
-RkwCvtKana(wchar_t *dst, int maxdst, wchar_t *src, int srclen)
+RkwCvtKana(cannawc *dst, int maxdst, cannawc *src, int srclen)
 {
   int len = 0;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
@@ -798,7 +791,7 @@ RkwCvtKana(wchar_t *dst, int maxdst, wchar_t *src, int srclen)
 }
 
 int
-RkwCvtZen(wchar_t *dst, int maxdst, wchar_t *src, int srclen)
+RkwCvtZen(cannawc *dst, int maxdst, cannawc *src, int srclen)
 {
   int len = 0;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
@@ -834,7 +827,7 @@ RkwCvtZen(wchar_t *dst, int maxdst, wchar_t *src, int srclen)
 }
 
 int
-RkwCvtNone(wchar_t *dst, int maxdst, wchar_t *src, int srclen)
+RkwCvtNone(cannawc *dst, int maxdst, cannawc *src, int srclen)
 {
   int i;
   int len = (maxdst < srclen) ? maxdst : srclen;
@@ -847,7 +840,7 @@ RkwCvtNone(wchar_t *dst, int maxdst, wchar_t *src, int srclen)
 }
 
 int
-RkwMapRoma(struct RkRxDic *romaji, wchar_t *dst, int maxdst, wchar_t *src, int srclen, int flags, int *status)
+RkwMapRoma(struct RkRxDic *romaji, cannawc *dst, int maxdst, cannawc *src, int srclen, int flags, int *status)
 {
   int len = 0, ret;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
@@ -887,8 +880,8 @@ RkwMapRoma(struct RkRxDic *romaji, wchar_t *dst, int maxdst, wchar_t *src, int s
 }
 
 int
-RkwMapPhonogram(struct RkRxDic *romaji, wchar_t *dst, int maxdst,
-		wchar_t *src, int srclen, wchar_t key, int flags,
+RkwMapPhonogram(struct RkRxDic *romaji, cannawc *dst, int maxdst,
+		cannawc *src, int srclen, cannawc key, int flags,
 		int *ulen, int *dlen, int *tlen, int *rule)
 {
   int status = 0;
@@ -896,14 +889,14 @@ RkwMapPhonogram(struct RkRxDic *romaji, wchar_t *dst, int maxdst,
   int len, ret, fdlen, fulen, ftlen;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
   char cbuf1[CBUFSIZE], cbuf2[CBUFSIZE];
-  wchar_t wbuf[CBUFSIZE];
+  cannawc wbuf[CBUFSIZE];
 #else
   char *cbuf1, *cbuf2;
-  wchar_t *wbuf;
+  cannawc *wbuf;
 
   cbuf1 = malloc(CBUFSIZE);
   cbuf2 = malloc(CBUFSIZE);
-  wbuf = (wchar_t *)malloc(sizeof(wchar_t) * CBUFSIZE);
+  wbuf = (cannawc *)malloc(sizeof(cannawc) * CBUFSIZE);
   if (!cbuf1 || !cbuf2 || !wbuf) {
     if (cbuf1) {
       (void)free(cbuf1);
@@ -947,7 +940,7 @@ RkwMapPhonogram(struct RkRxDic *romaji, wchar_t *dst, int maxdst,
 }
 
 int
-RkwCvtRoma(struct RkRxDic *romaji, wchar_t *dst, int maxdst, wchar_t *src, int srclen, int flags)
+RkwCvtRoma(struct RkRxDic *romaji, cannawc *dst, int maxdst, cannawc *src, int srclen, int flags)
 {
   int ret = 0, len;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
@@ -974,10 +967,10 @@ RkwCvtRoma(struct RkRxDic *romaji, wchar_t *dst, int maxdst, wchar_t *src, int s
 		    (unsigned char *)cbuf1, len, flags);
     cbuf2[len] = (unsigned char)0;
     ret = MBstowcs(dst, cbuf2, maxdst);
-    dst[ret] = (wchar_t)0;
+    dst[ret] = (cannawc)0;
   } else {
     ret = 0;
-    *dst = (wchar_t)0;
+    *dst = (cannawc)0;
   }
 #ifdef USE_MALLOC_FOR_BIG_ARRAY
   free(cbuf2);
@@ -985,11 +978,3 @@ RkwCvtRoma(struct RkRxDic *romaji, wchar_t *dst, int maxdst, wchar_t *src, int s
 #endif
   return ret;
 }
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/

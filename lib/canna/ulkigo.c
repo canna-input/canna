@@ -24,13 +24,6 @@
 #include	<errno.h>
 #include "canna.h"
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 #ifndef NO_EXTEND_MENU
 
@@ -91,8 +84,8 @@ char *sgreek_data[] =
 
 #define	UUGD_SZ	(sizeof(sgreek_data) / sizeof(char *))
 
-static wchar_t *russia_data[UURD_SZ];
-static wchar_t *greek_data[UUGD_SZ];
+static cannawc *russia_data[UURD_SZ];
+static cannawc *greek_data[UUGD_SZ];
 
 int
 initUlKigoTable(void)
@@ -161,7 +154,7 @@ char *skeisen_data[] =
 
 #define UUKD_SZ (sizeof(skeisen_data) / sizeof(char *))
 
-static wchar_t *keisen_data[UUKD_SZ];
+static cannawc *keisen_data[UUKD_SZ];
 
 int
 initUlKeisenTable(void)
@@ -255,7 +248,7 @@ uuKigoQuitCatch(uiContext d, int retval, mode_context env)
 
 
 int
-uuKigoMake(uiContext d, wchar_t **allkouho, int size, int cur, int mode,
+uuKigoMake(uiContext d, cannawc **allkouho, int size, int cur, int mode,
            canna_callback_t exitfunc, int *posp)
 {
   forichiranContext fc;
@@ -338,7 +331,7 @@ kigoRussia(uiContext d)
   d->kanji_status_return->info |= KanjiRussianInfo;
   return 0;
 #else
-  return(uuKigoMake(d, (wchar_t **)russia_data, UURD_SZ,
+  return(uuKigoMake(d, (cannawc **)russia_data, UURD_SZ,
            d->currussia, CANNA_MODE_RussianMode, uuKigoRExitCatch, (int *)0));
 #endif
 }
@@ -359,7 +352,7 @@ kigoGreek(uiContext d)
   d->kanji_status_return->info |= KanjiGreekInfo;
   return 0;
 #else
-  return(uuKigoMake(d, (wchar_t **)greek_data, UUGD_SZ,
+  return(uuKigoMake(d, (cannawc **)greek_data, UUGD_SZ,
            d->curgreek, CANNA_MODE_GreekMode, uuKigoGExitCatch, (int *)0));
 #endif
 }
@@ -380,15 +373,7 @@ kigoKeisen(uiContext d)
   d->kanji_status_return->info |= KanjiLineInfo;
   return 0;
 #else
-  return(uuKigoMake(d, (wchar_t **)keisen_data, UUKD_SZ,
+  return(uuKigoMake(d, (cannawc **)keisen_data, UUKD_SZ,
            d->curkeisen, CANNA_MODE_LineMode, uuKigoKExitCatch, (int *)0));
 #endif
 }
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/

@@ -25,20 +25,12 @@
 
 #define MAX_BYTE_PER_CHAR 4
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
-
-static wchar_t *inbuf = 0;
+static cannawc *inbuf = 0;
 static int inbufsize = 0;
 
 static int
-StoreWCtoEUC(wchar_t *wbuf, int wbuflen, wcKanjiStatus *wks, char *ebuf, int maxebuf, jrKanjiStatus *ks, int ch, int nbytes)
+StoreWCtoEUC(cannawc *wbuf, int wbuflen, wcKanjiStatus *wks, char *ebuf, int maxebuf, jrKanjiStatus *ks, int ch, int nbytes)
 {
   int ret, rest, totallen = 0, len;
   char *p;
@@ -58,7 +50,7 @@ StoreWCtoEUC(wchar_t *wbuf, int wbuflen, wcKanjiStatus *wks, char *ebuf, int max
   else {
     ret = (wbuflen > 0) ? WCstombs(ebuf, wbuf, maxebuf) : 0;
     if (ks->info & KanjiYomiInfo) {
-      wchar_t *ep;
+      cannawc *ep;
       len = WCstombs(ebuf + ret + 1, wbuf + wbuflen + 1,
 		     maxebuf - ret - 1);
       ep = wbuf + wbuflen + 1;
@@ -81,7 +73,7 @@ StoreWCtoEUC(wchar_t *wbuf, int wbuflen, wcKanjiStatus *wks, char *ebuf, int max
   if (inbufsize < totallen) {
     inbufsize = totallen; /* inbufsize will be greater than 0 */
     if (inbuf) free(inbuf);
-    inbuf = (wchar_t *)malloc(inbufsize * sizeof(wchar_t));
+    inbuf = (cannawc *)malloc(inbufsize * sizeof(cannawc));
     if (!inbuf) {
       inbufsize = 0;
       jrKanjiError = "\245\341\245\342\245\352\244\254\302\255\244\352\244\336\244\273\244\363";
@@ -90,7 +82,7 @@ StoreWCtoEUC(wchar_t *wbuf, int wbuflen, wcKanjiStatus *wks, char *ebuf, int max
     }
   }
 
-  rest = inbufsize * sizeof(wchar_t);
+  rest = inbufsize * sizeof(cannawc);
   p = (char *)inbuf;
 
   if (wks->length < 0) {
@@ -187,7 +179,7 @@ XLookupKanji2(unsigned int dpy, unsigned int win, char *buffer_return, int bytes
   if (inbufsize < bytes_buffer) {
     inbufsize = bytes_buffer; /* inbufsize will be greater than 0 */
     if (inbuf) free(inbuf);
-    inbuf = (wchar_t *)malloc(inbufsize * sizeof(wchar_t));
+    inbuf = (cannawc *)malloc(inbufsize * sizeof(cannawc));
     if (!inbuf) {
       inbufsize = 0;
       jrKanjiError = "\245\341\245\342\245\352\244\254\302\255\244\352\244\336\244\273\244\363";
@@ -196,16 +188,16 @@ XLookupKanji2(unsigned int dpy, unsigned int win, char *buffer_return, int bytes
     }
   }
 
-  inbuf[0] = (wchar_t)(unsigned char)buffer_return[0];
+  inbuf[0] = (cannawc)(unsigned char)buffer_return[0];
   for (i = 1 ; i < nbytes ; i++) {
-    inbuf[i] = (wchar_t)(unsigned char)buffer_return[i];
+    inbuf[i] = (cannawc)(unsigned char)buffer_return[i];
   }
   ch = buffer_return[0] & 0xff;
   ret = XwcLookupKanji2(dpy, win, inbuf, inbufsize, nbytes, functionalChar,
 			&wks);
   if (ret >= inbufsize)
     ret = inbufsize - 1;
-  inbuf[ret] = (wchar_t)0;
+  inbuf[ret] = (cannawc)0;
 
   return StoreWCtoEUC(inbuf, ret, &wks,
 		      (char *)buffer_return, bytes_buffer, kanji_status_return,
@@ -213,7 +205,7 @@ XLookupKanji2(unsigned int dpy, unsigned int win, char *buffer_return, int bytes
 }
 		      
 int
-EUCListCallback(char *client_data, int func, wchar_t **items, int nitems, int *cur_item)
+EUCListCallback(char *client_data, int func, cannawc **items, int nitems, int *cur_item)
 {
   const jrEUCListCallbackStruct *elistcb;
   int r = -1;
@@ -259,14 +251,14 @@ XKanjiControl2(unsigned int display, unsigned int window, unsigned int request, 
   jrListCallbackStruct list_cb;
   int ch;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
-  wchar_t arg2[256];
-  wchar_t wbuf[320], wbuf1[320], wbuf2[320];
+  cannawc arg2[256];
+  cannawc wbuf[320], wbuf1[320], wbuf2[320];
 #else
-  wchar_t *arg2, *wbuf, *wbuf1, *wbuf2;
-  arg2 = (wchar_t *)malloc(sizeof(wchar_t) * 256);
-  wbuf = (wchar_t *)malloc(sizeof(wchar_t) * 320);
-  wbuf1 = (wchar_t *)malloc(sizeof(wchar_t) * 320);
-  wbuf2 = (wchar_t *)malloc(sizeof(wchar_t) * 320);
+  cannawc *arg2, *wbuf, *wbuf1, *wbuf2;
+  arg2 = (cannawc *)malloc(sizeof(cannawc) * 256);
+  wbuf = (cannawc *)malloc(sizeof(cannawc) * 320);
+  wbuf1 = (cannawc *)malloc(sizeof(cannawc) * 320);
+  wbuf2 = (cannawc *)malloc(sizeof(cannawc) * 320);
   if (!arg2 || !wbuf || !wbuf1 || !wbuf2) {
     if (arg2) {
       (void)free((char *)arg2);
@@ -300,18 +292,18 @@ XKanjiControl2(unsigned int display, unsigned int window, unsigned int request, 
     if (((jrKanjiStatusWithValue *)arg)->ks->mode) {
       len2 = MBstowcs(wbuf2, (char *)((jrKanjiStatusWithValue *)arg)->ks->mode,
 		      320);
-      wbuf2[len2] = (wchar_t)0;
+      wbuf2[len2] = (cannawc)0;
       wks.mode = wbuf2;
     }
     else {
-      wks.mode = (wchar_t *)0;
+      wks.mode = (cannawc *)0;
     }
     /* 下へ続く */
   case KC_DEFINEKANJI: /* echoStr と length を与えるタイプ */
     /* echoStr をワイドにして与えてみよう */
     len1 = MBstowcs(wbuf1,
 		    (char *)((jrKanjiStatusWithValue *)arg)->ks->echoStr, 320);
-    wbuf1[len1] = (wchar_t)0;
+    wbuf1[len1] = (cannawc)0;
     wks.echoStr = wbuf1;
     wks.length = len1;
     /* 下へ続く */
@@ -355,7 +347,7 @@ XKanjiControl2(unsigned int display, unsigned int window, unsigned int request, 
     goto return_ret;
   }
   else {
-    wksv.buffer[ret] = (wchar_t)0;
+    wksv.buffer[ret] = (cannawc)0;
     ((jrKanjiStatusWithValue *)arg)->val =
       StoreWCtoEUC(wksv.buffer, wksv.val, wksv.ks,
 		   (char *)((jrKanjiStatusWithValue *)arg)->buffer,
@@ -410,11 +402,3 @@ jrKanjiControl(const int context, const int request, char *arg)
   return XKanjiControl2((unsigned int)0, (unsigned int)context,
 			request, (BYTE *)arg);
 }
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/

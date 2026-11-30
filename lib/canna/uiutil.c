@@ -24,13 +24,6 @@
 #include "canna.h"
 #include "patchlevel.h"
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 #ifndef NO_EXTEND_MENU
 
@@ -182,15 +175,15 @@ freeMenu(menustruct *m)
 menustruct *
 allocMenu(int n, int nc)
 {
-  wchar_t *wctab, **wcs;
+  cannawc *wctab, **wcs;
   menuitem *menubody;
   menustruct *res;
 
   res = (menustruct *)malloc(sizeof(menustruct));
   if (res) {
-    wctab = (wchar_t *)malloc(sizeof(wchar_t) * nc);
+    wctab = (cannawc *)malloc(sizeof(cannawc) * nc);
     if (wctab) {
-      wcs = (wchar_t **)malloc(sizeof(wchar_t *) * n);
+      wcs = (cannawc **)malloc(sizeof(cannawc *) * n);
       if (wcs) {
 	menubody = (menuitem *)malloc(sizeof(menuitem) * n);
 	if (menubody) {
@@ -214,12 +207,12 @@ copystruct(struct _e_menu *eucmenu)
   int i, nc, len, n = eucmenu->ni;
   e_menuitem *euctable = eucmenu->mi;
   menuitem *menubody;
-  wchar_t *wp, **wpp;
+  cannawc *wp, **wpp;
   menustruct *res = (menustruct *)0;
 #ifndef USE_MALLOC_FOR_BIG_ARRAY
-  wchar_t buf[MBUFSIZE];
+  cannawc buf[MBUFSIZE];
 #else
-  wchar_t *buf = (wchar_t *)malloc(sizeof(wchar_t) * MBUFSIZE);
+  cannawc *buf = (cannawc *)malloc(sizeof(cannawc) * MBUFSIZE);
   if (!buf) {
     return res;
   }
@@ -262,7 +255,7 @@ copystruct(struct _e_menu *eucmenu)
 }
 
 /*
- * menuitem型の全ての構造体を"unsigned char"から"wchar_t"に変換する
+ * menuitem型の全ての構造体を"unsigned char"から"cannawc"に変換する
  */
 int
 initExtMenu(void)
@@ -570,11 +563,3 @@ showmenu(uiContext d, menustruct *table)
   return(retval);
 }
 #endif /* NO_EXTEND_MENU */
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/

@@ -68,8 +68,8 @@
   WToupper           引数の文字を大文字にする
   WTolower           引数の文字を小文字にする
   key2wchar          キーボード入力をワイドキャラクタにする。
-  US2WS              Ushort を wchar_t に変換する。
-  WS2US              wchar_t を Ushort に変換する。
+  US2WS              Ushort を cannawc に変換する。
+  WS2US              cannawc を Ushort に変換する。
   confirmContext     yc->context が使えるものか確認する 
   makeRkError        Rk の関数でエラーがでたときの処理をする。
   canna_alert        メッセージを Gline に書いて key を待つ。
@@ -80,13 +80,6 @@
 #include "canna.h"
 #include <errno.h>
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 /* arraydef
 
@@ -104,7 +97,7 @@ void
 GlineClear(uiContext d)
 {
   d->kanji_status_return->info |= KanjiGLineInfo;
-  d->kanji_status_return->gline.line = (wchar_t *)NULL;
+  d->kanji_status_return->gline.line = (cannawc *)NULL;
   d->kanji_status_return->gline.length = 0;
   d->kanji_status_return->gline.revPos = 0;
   d->kanji_status_return->gline.revLen = 0;
@@ -133,7 +126,7 @@ Gline2echostr(uiContext d)
 void
 echostrClear(uiContext d)
 {
-  d->kanji_status_return->echoStr = (wchar_t *)NULL;
+  d->kanji_status_return->echoStr = (cannawc *)NULL;
   d->kanji_status_return->length =
     d->kanji_status_return->revPos = d->kanji_status_return->revLen = 0;
 }
@@ -143,10 +136,10 @@ echostrClear(uiContext d)
  */
 
 static int
-colwidth(wchar_t *s, int len)
+colwidth(cannawc *s, int len)
 {
   int ret = 0;
-  wchar_t *es = s + len;
+  cannawc *es = s + len;
 
   for (; s < es ; s++) {
     switch (WWhatGPlain(*s)) {
@@ -260,11 +253,11 @@ Insertable(int ch)
      focused -- indicates yc is focused or not
  */
 
-static int extractSimpleYomiString(yomiContext, wchar_t *, wchar_t *, wchar_t **, wchar_t **,
+static int extractSimpleYomiString(yomiContext, cannawc *, cannawc *, cannawc **, cannawc **,
        wcKanjiAttributeInternal *, int);
 
 static int
-extractSimpleYomiString(yomiContext yc, wchar_t *s, wchar_t *e, wchar_t **sr, wchar_t **er, wcKanjiAttributeInternal *pat, int focused)
+extractSimpleYomiString(yomiContext yc, cannawc *s, cannawc *e, cannawc **sr, cannawc **er, wcKanjiAttributeInternal *pat, int focused)
 {
   int len = yc->kEndp - yc->cStartp;
 
@@ -336,20 +329,20 @@ extractSimpleYomiString(yomiContext yc, wchar_t *s, wchar_t *e, wchar_t **sr, wc
      focused -- focus is on this yc.
  */
 
-static int extractKanjiString(yomiContext, wchar_t *, wchar_t *, int, wchar_t **, wchar_t **,
+static int extractKanjiString(yomiContext, cannawc *, cannawc *, int, cannawc **, cannawc **,
        wcKanjiAttributeInternal *, int);
 
 static int
-extractKanjiString(yomiContext yc, wchar_t *s, wchar_t *e, int b, wchar_t **sr, wchar_t **er, wcKanjiAttributeInternal *pat, int focused)
+extractKanjiString(yomiContext yc, cannawc *s, cannawc *e, int b, cannawc **sr, cannawc **er, wcKanjiAttributeInternal *pat, int focused)
 {
-  wchar_t *ss = s;
+  cannawc *ss = s;
   int i, len, nbun;
 
   nbun = yc->bunlen ? yc->curbun : yc->nbunsetsu;
 
   for (i = 0 ; i < nbun ; i++) {
     if (i && b && s < e) {
-      *s++ = (wchar_t)' ';
+      *s++ = (cannawc)' ';
       if (pat && pat->sp < pat->ep) {
 	*pat->sp++ = CANNA_ATTR_CONVERTED;
       }
@@ -384,7 +377,7 @@ extractKanjiString(yomiContext yc, wchar_t *s, wchar_t *e, int b, wchar_t **sr, 
 
   if (yc->bunlen) {
     if (i && b && s < e) {
-      *s++ = (wchar_t)' ';
+      *s++ = (cannawc)' ';
       if (pat && pat->sp < pat->ep) {
 	*pat->sp++ = CANNA_ATTR_CONVERTED;
       }
@@ -417,7 +410,7 @@ extractKanjiString(yomiContext yc, wchar_t *s, wchar_t *e, int b, wchar_t **sr, 
   }
 
   if (s < e) {
-    *s = (wchar_t)'\0';
+    *s = (cannawc)'\0';
   }
 
   RkwGoTo(yc->context, yc->curbun);
@@ -438,14 +431,14 @@ extractKanjiString(yomiContext yc, wchar_t *s, wchar_t *e, int b, wchar_t **sr, 
      focused -- The yc is now focused.
  */
 
-static int extractYomiString(yomiContext, wchar_t *, wchar_t *, int, wchar_t **, wchar_t **,
+static int extractYomiString(yomiContext, cannawc *, cannawc *, int, cannawc **, cannawc **,
        wcKanjiAttributeInternal *, int);
 
 static int
-extractYomiString(yomiContext yc, wchar_t *s, wchar_t *e, int b, wchar_t **sr, wchar_t **er, wcKanjiAttributeInternal *pat, int focused)
+extractYomiString(yomiContext yc, cannawc *s, cannawc *e, int b, cannawc **sr, cannawc **er, wcKanjiAttributeInternal *pat, int focused)
 {
   int autoconvert = yc->generalFlags & CANNA_YOMI_CHIKUJI_MODE, len;
-  wchar_t *ss = s;
+  cannawc *ss = s;
 
   if (autoconvert) {
     int OnBunsetsu = ((yc->status & CHIKUJI_ON_BUNSETSU) ||
@@ -453,10 +446,10 @@ extractYomiString(yomiContext yc, wchar_t *s, wchar_t *e, int b, wchar_t **sr, w
     len = extractKanjiString(yc, s, e, b, sr, er, pat, focused && OnBunsetsu);
     s += len;
     if (yc->kEndp - yc->cStartp > 0) {
-      wchar_t *ssr, *eer;
+      cannawc *ssr, *eer;
 
       if (b && len && s < e) {
-	*s++ = (wchar_t)' ';
+	*s++ = (cannawc)' ';
 	if (pat && pat->sp < pat->ep) {
 	  *pat->sp++ = CANNA_ATTR_CONVERTED;
 	}
@@ -492,13 +485,13 @@ extractYomiString(yomiContext yc, wchar_t *s, wchar_t *e, int b, wchar_t **sr, w
     s += len;
   }
   if (s < e) {
-    *s = (wchar_t)'\0';
+    *s = (cannawc)'\0';
   }
   return (int)(s - ss);
 }
 
 static int
-extractString(wchar_t *str, wchar_t *s, wchar_t *e)
+extractString(cannawc *str, cannawc *s, cannawc *e)
 {
   int len;
 
@@ -523,7 +516,7 @@ extractString(wchar_t *str, wchar_t *s, wchar_t *e)
  */
 
 int
-extractTanString(tanContext tan, wchar_t *s, wchar_t *e)
+extractTanString(tanContext tan, cannawc *s, cannawc *e)
 {
   return extractString(tan->kanji, s, e);
 }
@@ -538,7 +531,7 @@ extractTanString(tanContext tan, wchar_t *s, wchar_t *e)
  */
 
 int
-extractTanYomi(tanContext tan, wchar_t *s, wchar_t *e)
+extractTanYomi(tanContext tan, cannawc *s, cannawc *e)
 {
   return extractString(tan->yomi, s, e);
 }
@@ -553,7 +546,7 @@ extractTanYomi(tanContext tan, wchar_t *s, wchar_t *e)
  */
 
 int
-extractTanRomaji(tanContext tan, wchar_t *s, wchar_t *e)
+extractTanRomaji(tanContext tan, cannawc *s, cannawc *e)
 {
   return extractString(tan->roma, s, e);
 }
@@ -562,7 +555,7 @@ void
 makeKanjiStatusReturn(uiContext d, yomiContext yc)
 {
   int len;
-  wchar_t *s = d->genbuf, *e = s + ROMEBUFSIZE, *sr, *er, *sk, *ek;
+  cannawc *s = d->genbuf, *e = s + ROMEBUFSIZE, *sr, *er, *sk, *ek;
   tanContext tan = (tanContext)yc;
   long truecaret = -1;
 
@@ -611,7 +604,7 @@ makeKanjiStatusReturn(uiContext d, yomiContext yc)
     s += len;
     tan = tan->right;
     if (cannaconf.BunsetsuKugiri && tan && s < e) {
-      *s++ = (wchar_t)' ';
+      *s++ = (cannawc)' ';
       if (d->attr && d->attr->sp < d->attr->ep) {
 	*d->attr->sp++ = CANNA_ATTR_CONVERTED;
       }
@@ -619,7 +612,7 @@ makeKanjiStatusReturn(uiContext d, yomiContext yc)
   }
   
   if (s < e) {
-    *s = (wchar_t)'\0';
+    *s = (cannawc)'\0';
   }
 
   d->kanji_status_return->length = (int)(s - d->genbuf);
@@ -642,13 +635,13 @@ makeKanjiStatusReturn(uiContext d, yomiContext yc)
  * 次の入力があったときに消えるようにフラグを設定する
  */
 void
-makeGLineMessage(uiContext d, wchar_t *msg, int sz)
+makeGLineMessage(uiContext d, cannawc *msg, int sz)
 {
-  static wchar_t messbuf[MESSBUFSIZE];
+  static cannawc messbuf[MESSBUFSIZE];
   int len = sz < MESSBUFSIZE ? sz : MESSBUFSIZE - 1;
 
   WStrncpy(messbuf, msg, len);
-  messbuf[len] = (wchar_t)0;
+  messbuf[len] = (cannawc)0;
   d->kanji_status_return->gline.line = messbuf;
   d->kanji_status_return->gline.length = len;
   d->kanji_status_return->gline.revPos = 0;
@@ -670,7 +663,7 @@ makeGLineMessageFromString(uiContext d, char *msg)
 }
 
 int
-setWStrings(wchar_t **ws, char **s, int sz)
+setWStrings(cannawc **ws, char **s, int sz)
 {
   int f = sz;
 
@@ -887,7 +880,7 @@ debug_malloc(int n)
  */
 
 int
-WStrlen(wchar_t *ws)
+WStrlen(cannawc *ws)
 {
   int res = 0;
   while (*ws++) {
@@ -896,10 +889,10 @@ WStrlen(wchar_t *ws)
   return res;
 }
 
-wchar_t *
-WStrcpy(wchar_t *ws1, wchar_t *ws2)
+cannawc *
+WStrcpy(cannawc *ws1, cannawc *ws2)
 {
-  wchar_t *ws;
+  cannawc *ws;
   int cnt, len;
 
   ws = ws2;
@@ -918,17 +911,17 @@ WStrcpy(wchar_t *ws1, wchar_t *ws2)
       *ws++ = *ws2++;
     }
   }
-  ws1[len] = (wchar_t)0;
+  ws1[len] = (cannawc)0;
   return ws1;
 }
 
-wchar_t *
-WStrncpy(wchar_t *ws1, wchar_t *ws2, int cnt)
+cannawc *
+WStrncpy(cannawc *ws1, cannawc *ws2, int cnt)
 {
-  wchar_t *ws;
+  cannawc *ws;
 
-  if  (ws2 == (wchar_t *)0)
-    return((wchar_t *)0);
+  if  (ws2 == (cannawc *)0)
+    return((cannawc *)0);
   if (ws2 < ws1 && ws1 < ws2 + cnt) {
     while (cnt--) {
       ws1[cnt] = ws2[cnt];
@@ -944,27 +937,27 @@ WStrncpy(wchar_t *ws1, wchar_t *ws2, int cnt)
   return ws1;
 }
 
-wchar_t *
-WStraddbcpy(wchar_t *ws1, wchar_t *ws2, int cnt)
+cannawc *
+WStraddbcpy(cannawc *ws1, cannawc *ws2, int cnt)
 {
-  wchar_t *strp = ws1, *endp = ws1 + cnt - 1;
+  cannawc *strp = ws1, *endp = ws1 + cnt - 1;
 
-  while (*ws2 != (wchar_t)'\0' && ws1 < endp) {
-    if (*ws2 == (wchar_t)' ' || *ws2 == (wchar_t)'\t' || *ws2 == (wchar_t)'\\')
-      *ws1++ = (wchar_t)'\\';
+  while (*ws2 != (cannawc)'\0' && ws1 < endp) {
+    if (*ws2 == (cannawc)' ' || *ws2 == (cannawc)'\t' || *ws2 == (cannawc)'\\')
+      *ws1++ = (cannawc)'\\';
     *ws1++ = *ws2++;
   }
   if (ws1 == endp) {
     ws1--;
   }
-  *ws1 = (wchar_t)'\0';
+  *ws1 = (cannawc)'\0';
   return(strp);
 }
 
-wchar_t *
-WStrcat(wchar_t *ws1, wchar_t *ws2)
+cannawc *
+WStrcat(cannawc *ws1, cannawc *ws2)
 {
-  wchar_t *ws;
+  cannawc *ws;
 
   ws = ws1;
   while (*ws) {
@@ -975,7 +968,7 @@ WStrcat(wchar_t *ws1, wchar_t *ws2)
 }
 
 int
-WStrcmp(wchar_t *w1, wchar_t *w2)
+WStrcmp(cannawc *w1, cannawc *w2)
 {
   while (*w1 && *w1 == *w2) {
     w1++;
@@ -985,7 +978,7 @@ WStrcmp(wchar_t *w1, wchar_t *w2)
 }
 
 int
-WStrncmp(wchar_t *w1, wchar_t *w2, int n)
+WStrncmp(cannawc *w1, cannawc *w2, int n)
 {
   if (n == 0) return(0);
   while (--n && *w1 && *w1 == *w2) {
@@ -1005,7 +998,7 @@ WStrncmp(wchar_t *w1, wchar_t *w2, int n)
  */
 
 int
-WWhatGPlain(wchar_t wc)
+WWhatGPlain(cannawc wc)
 {
   static char plain[4] = {0, 2, 3, 1};
 
@@ -1028,31 +1021,31 @@ WWhatGPlain(wchar_t wc)
 }
 
 int
-WIsG0(wchar_t wc)
+WIsG0(cannawc wc)
 {
   return (WWhatGPlain(wc) == 0);
 }
 
 int
-WIsG1(wchar_t wc)
+WIsG1(cannawc wc)
 {
   return (WWhatGPlain(wc) == 1);
 }
 
 int
-WIsG2(wchar_t wc)
+WIsG2(cannawc wc)
 {
   return (WWhatGPlain(wc) == 2);
 }
 
 int
-WIsG3(wchar_t wc)
+WIsG3(cannawc wc)
 {
   return (WWhatGPlain(wc) == 3);
 }
 
 int
-CANNA_mbstowcs(wchar_t *dest, char *src, int destlen)
+CANNA_mbstowcs(cannawc *dest, char *src, int destlen)
 {
   register int i, j;
   register unsigned ec;
@@ -1063,27 +1056,27 @@ CANNA_mbstowcs(wchar_t *dest, char *src, int destlen)
       if (ec & 0x80) {
 	switch (ec) {
 	case 0x8e: /* SS2 */
-	  dest[j++] = (wchar_t)(0x80 | ((unsigned)src[++i] & 0x7f));
+	  dest[j++] = (cannawc)(0x80 | ((unsigned)src[++i] & 0x7f));
 	  break;
 	case 0x8f: /* SS3 */
-	  dest[j++] = (wchar_t)(0x8000
+	  dest[j++] = (cannawc)(0x8000
 				| (((unsigned)src[i + 1] & 0x7f) << 8)
 				| ((unsigned)src[i + 2] & 0x7f));
 	  i += 2;
 	  break;
 	default:
-	  dest[j++] = (wchar_t)(0x8080 | (((unsigned)src[i] & 0x7f) << 8)
+	  dest[j++] = (cannawc)(0x8080 | (((unsigned)src[i] & 0x7f) << 8)
 				| ((unsigned)src[i + 1] & 0x7f));
 	  i++;
 	  break;
 	}
       }
       else {
-	dest[j++] = (wchar_t)ec;
+	dest[j++] = (cannawc)ec;
       }
     }
     if (j < destlen)
-      dest[j] = (wchar_t)0;
+      dest[j] = (cannawc)0;
     return j;
 #else /* !CANNA_WCHAR16 */
     for (i = 0, j = 0 ;
@@ -1091,39 +1084,39 @@ CANNA_mbstowcs(wchar_t *dest, char *src, int destlen)
       if (ec & 0x80) {
 	switch (ec) {
 	case 0x8e: /* SS2 */
-	  dest[j++] = (wchar_t)(0x10000000L | ((unsigned)src[++i] & 0x7f));
+	  dest[j++] = (cannawc)(0x10000000L | ((unsigned)src[++i] & 0x7f));
 	  break;
 	case 0x8f: /* SS3 */
-	  dest[j++] = (wchar_t)(0x20000000L
+	  dest[j++] = (cannawc)(0x20000000L
 				| (((unsigned)src[i + 1] & 0x7f) << 7)
 				| ((unsigned)src[i + 2] & 0x7f));
 	  i += 2;
 	  break;
 	default:
-	  dest[j++] = (wchar_t)(0x30000000L | (((unsigned)src[i] & 0x7f) << 7)
+	  dest[j++] = (cannawc)(0x30000000L | (((unsigned)src[i] & 0x7f) << 7)
 				| ((unsigned)src[i + 1] & 0x7f));
 	  i++;
 	  break;
 	}
       }
       else {
-	dest[j++] = (wchar_t)ec;
+	dest[j++] = (cannawc)ec;
       }
     }
     if (j < destlen)
-      dest[j] = (wchar_t)0;
+      dest[j] = (cannawc)0;
     return j;
 #endif /* !CANNA_WCHAR16 */
 }
 
 int
-CNvW2E(wchar_t *src, int srclen, char *dest, int destlen)
+CNvW2E(cannawc *src, int srclen, char *dest, int destlen)
 {
   register int i, j;
 
 #ifdef CANNA_WCHAR16
     for (i = 0, j = 0 ; i < srclen && j + 2 < destlen ; i++) {
-      wchar_t wc = src[i];
+      cannawc wc = src[i];
       switch (wc & 0x8080) {
       case 0:
 	/* ASCII */
@@ -1151,7 +1144,7 @@ CNvW2E(wchar_t *src, int srclen, char *dest, int destlen)
     return j;
 #else /* !CANNA_WCHAR16 */
     for (i = 0, j = 0 ; i < srclen && j + 2 < destlen ; i++) {
-      wchar_t wc = src[i];
+      cannawc wc = src[i];
       switch (wc >> 28) {
       case 0:
 	/* ASCII */
@@ -1181,7 +1174,7 @@ CNvW2E(wchar_t *src, int srclen, char *dest, int destlen)
 }
 
 int
-CANNA_wcstombs(char *dest, wchar_t *src, int destlen)
+CANNA_wcstombs(char *dest, cannawc *src, int destlen)
 {
   return CNvW2E(src, WStrlen(src), dest, destlen);
 }
@@ -1207,7 +1200,7 @@ CANNA_wcstombs(char *dest, wchar_t *src, int destlen)
 
  */ 
 
-static wchar_t **wsmemories = (wchar_t **)NULL;
+static cannawc **wsmemories = (cannawc **)NULL;
 static int nwsmemories = 0;
 
 #define WSBLOCKSIZE 128
@@ -1218,16 +1211,16 @@ WStringOpen(void)
   return 0;
 }
 
-wchar_t *
+cannawc *
 WString(char *s)
 {
   int i, len;
-  wchar_t *temp, **wm;
+  cannawc *temp, **wm;
 
-  if (wsmemories == (wchar_t **)NULL) {
+  if (wsmemories == (cannawc **)NULL) {
     nwsmemories = WSBLOCKSIZE;
-    if (!(wsmemories = (wchar_t **)calloc(nwsmemories, sizeof(wchar_t *))))
-      return((wchar_t *)0) ;
+    if (!(wsmemories = (cannawc **)calloc(nwsmemories, sizeof(cannawc *))))
+      return((cannawc *)0) ;
     /* calloc されたメモリはクリアされている */
   }
 
@@ -1236,13 +1229,13 @@ WString(char *s)
   }
 
   if (i == nwsmemories) { /* 使い切ったので増やす */
-    if (!(wm = (wchar_t **)realloc(wsmemories,
+    if (!(wm = (cannawc **)realloc(wsmemories,
 				 (nwsmemories + WSBLOCKSIZE) 
-				 * sizeof(wchar_t *))))
-      return((wchar_t *)0);
+				 * sizeof(cannawc *))))
+      return((cannawc *)0);
     wsmemories = wm;
     for (; i < nwsmemories + WSBLOCKSIZE ; i++)
-      wsmemories[i] = (wchar_t *)0;
+      wsmemories[i] = (cannawc *)0;
     i = nwsmemories;
     nwsmemories += WSBLOCKSIZE;
   }
@@ -1251,15 +1244,15 @@ WString(char *s)
      直して返す */
 
   len = strlen(s);
-  if (!(temp = (wchar_t *)malloc((len + 1) * WCHARSIZE)))
-    return((wchar_t *)0);
+  if (!(temp = (cannawc *)malloc((len + 1) * WCHARSIZE)))
+    return((cannawc *)0);
   len = MBstowcs(temp, s, len + 1);
-  if (!(wsmemories[i] = (wchar_t *)malloc((len + 1) * WCHARSIZE))) {
+  if (!(wsmemories[i] = (cannawc *)malloc((len + 1) * WCHARSIZE))) {
     free(temp);
-    return((wchar_t *) 0);
+    return((cannawc *) 0);
   }
   WStrncpy(wsmemories[i], temp, len);
-  wsmemories[i][len] = (wchar_t)0;
+  wsmemories[i][len] = (cannawc)0;
   free(temp);
   return(wsmemories[i]);
 }
@@ -1273,15 +1266,15 @@ WStringClose(void)
     if (wsmemories[i])
       free(wsmemories[i]);
   free(wsmemories);
-  wsmemories = (wchar_t **)0;
+  wsmemories = (cannawc **)0;
   nwsmemories = 0;
 }
 
 int
-WSfree(wchar_t *s)
+WSfree(cannawc *s)
 {
   int	i;
-  wchar_t **t;
+  cannawc **t;
 
   for (t = wsmemories, i = nwsmemories; s != *t && i;) {
     t++;
@@ -1290,7 +1283,7 @@ WSfree(wchar_t *s)
   if (s != *t)
     return(-1);
   free(*t);
-  *t = (wchar_t *) 0;
+  *t = (cannawc *) 0;
   return(0);
 }
 
@@ -1342,7 +1335,7 @@ WSfree(wchar_t *s)
 */
 
 void
-generalReplace(wchar_t *buf, BYTE *attr, int *startp, int *cursor, int *endp, int bytes, wchar_t *rplastr, int len, int attrmask)
+generalReplace(cannawc *buf, BYTE *attr, int *startp, int *cursor, int *endp, int bytes, cannawc *rplastr, int len, int attrmask)
 { 
   int idou, begin, end, i; 
   int cursorMove;
@@ -1378,19 +1371,19 @@ generalReplace(wchar_t *buf, BYTE *attr, int *startp, int *cursor, int *endp, in
 }
 
 int
-WToupper(wchar_t w)
+WToupper(cannawc w)
 {
   if ('a' <= w && w <= 'z')
-    return((wchar_t) (w - 'a' + 'A'));
+    return((cannawc) (w - 'a' + 'A'));
   else
     return(w);
 }
 
 int
-WTolower(wchar_t w)
+WTolower(cannawc w)
 {
   if ('A' <= w && w <= 'Z') {
-    return (wchar_t)(w - 'A' + 'a');
+    return (cannawc)(w - 'A' + 'a');
   }
   else {
     return w;
@@ -1402,22 +1395,22 @@ WTolower(wchar_t w)
 
   引数:
       key         入力されたキー
-      check       wchar_t に変換されたかどうかを格納するための変数のアドレス
+      check       cannawc に変換されたかどうかを格納するための変数のアドレス
   返値:
-      関数の返値  変換された wchar_t の文字
+      関数の返値  変換された cannawc の文字
       check       うまく変換できたかどうか
   注意:
       check は必ず有効な変数のアドレスをポイントすること。
       check のポイント先の有効性は key2wchar ではチェックしない。
  */
 
-wchar_t
+cannawc
 key2wchar(int key, int *check)
 {
   *check = 1; /* Success as default */
   if (161 <= key && key <= 223) { /* カタカナの範囲だったら */
     char xxxx[4];
-    wchar_t yyyy[4];
+    cannawc yyyy[4];
     int nchars;
 
     xxxx[0] = (char)0x8e; /* SS2 */
@@ -1431,7 +1424,7 @@ key2wchar(int key, int *check)
     return yyyy[0];
   }
   else {
-    return (wchar_t)key;
+    return (cannawc)key;
   }
 }
 
@@ -1588,11 +1581,3 @@ KanjiInitError(void)
       "\244\273\244\363";              
   /* "かな漢字変換サーバと通信できません" */
 }
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/

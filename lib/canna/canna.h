@@ -59,14 +59,6 @@
 
 typedef unsigned char BYTE;
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
-
 /*
  * CANNALIBDIR  -- システムのカスタマイズファイルやローマ字かな変換
  *                 テーブルが置かれるディレクトリ。
@@ -108,8 +100,8 @@ typedef struct _menuitem {
 
 typedef struct _menustruct {
   int     nentries; /* メニューの項目の数 */
-  wchar_t **titles; /* メニューの見出しリスト */
-  wchar_t *titledata; /* 上のリストの実態文字列 */
+  cannawc **titles; /* メニューの見出しリスト */
+  cannawc *titledata; /* 上のリストの実態文字列 */
   menuitem *body;   /* メニューの中身(配列) */
   int     modeid;   /* メニューのモード番号 */
   struct _menustruct *prev; /* 一つ前のメニューへのポインタ */
@@ -124,8 +116,8 @@ typedef struct _menuinfo {
 /* defselection で定義された記号関係の一覧をとっておく構造体 */
 
 typedef struct {
-  wchar_t	**kigo_data;	/* 一覧表示の各要素の配列 */
-  wchar_t	*kigo_str;	/* 一覧表示の全要素を入れる配列 */
+  cannawc	**kigo_data;	/* 一覧表示の各要素の配列 */
+  cannawc	*kigo_str;	/* 一覧表示の全要素を入れる配列 */
   int		kigo_size;	/* 要素の数 */
   int		kigo_mode;	/* そのときのモード */
 } kigoIchiran;
@@ -141,8 +133,8 @@ typedef struct _selectinfo {
 #define INDPHLENGTH 16 /* 自立語で一番長い品詞の長さ */
 
 typedef struct _deldicinfo {
-  wchar_t *name;
-  wchar_t hcode[INDPHLENGTH];
+  cannawc *name;
+  cannawc hcode[INDPHLENGTH];
 } deldicinfo;
   
 /*
@@ -159,7 +151,7 @@ typedef struct {
   int glkosu;
   int glhead;
   int gllen;
-  wchar_t *gldata;
+  cannawc *gldata;
 } glineinfo;
 
 /*
@@ -174,7 +166,7 @@ typedef struct {
 typedef struct {
   int khretsu;
   int khpoint;
-  wchar_t *khdata;
+  cannawc *khdata;
 } kouhoinfo;
 
 #define ROMEBUFSIZE 	1024
@@ -261,7 +253,7 @@ typedef struct  _yomiContextRec {
 
   /* ローマ字かな変換関係 */
   struct RkRxDic *romdic;	/* ローマ字かな変換テーブル */
-  wchar_t   romaji_buffer[ROMEBUFSIZE];
+  cannawc   romaji_buffer[ROMEBUFSIZE];
   /* ローマ字バッファは rStartp, rEndp の２つのインデックスによって管理され
    * る。rStartp はカナに変換できなかったローマ字の最初の文字へのインデッ
    * クスであり、rEndp は新たにローマ字を入力する時に、格納すべき 
@@ -270,7 +262,7 @@ typedef struct  _yomiContextRec {
    * る時は、romaji_buffer + rStartp から rEndp - rStartp バイトの文字が
    * 対象となる。 */
   int		  rEndp, rStartp, rCurs; /* ローマ字バッファのポインタ */
-  wchar_t         kana_buffer[ROMEBUFSIZE];
+  cannawc         kana_buffer[ROMEBUFSIZE];
   BYTE            rAttr[ROMEBUFSIZE], kAttr[ROMEBUFSIZE];
   int		  kEndp; /* かなバッファの最後を押えるポインタ */
   int             kRStartp, kCurs;
@@ -291,8 +283,8 @@ typedef struct  _yomiContextRec {
   /* カナ漢字変換関係 */
   int            context;
   int		 kouhoCount;	/* 何回 henkanNext が連続して押されたか */
-  wchar_t        echo_buffer[ROMEBUFSIZE];
-  wchar_t        **allkouho; /* RkGetKanjiListで得られる文字列を配列にして
+  cannawc        echo_buffer[ROMEBUFSIZE];
+  cannawc        **allkouho; /* RkGetKanjiListで得られる文字列を配列にして
 				とっておくところ */
   int            curbun;     /* カレント文節 */
   int		 curIkouho;  /* カレント候補 */
@@ -324,7 +316,7 @@ typedef struct  _yomiContextRec {
 
   /* 作業用変数 */
   int		  last_rule;		/* 前回のロかな変換に使われたルール */
-  wchar_t	  *retbuf, *retbufp;
+  cannawc	  *retbuf, *retbufp;
   int		  retbufsize;
   short           pmark, cmark; /* １つ前のマークと今のマーク */
   BYTE            englishtype;  /* 英語タイプ(以下を見よ) */
@@ -411,9 +403,9 @@ typedef struct _ichiranContextRec {
     							先頭文字の位置 */
   BYTE           inhibit;
   BYTE           flags;	     /* 下を見てね */
-  wchar_t        **allkouho; /* RkGetKanjiListで得られる文字列を配列にして
+  cannawc        **allkouho; /* RkGetKanjiListで得られる文字列を配列にして
 				とっておくところ */
-  wchar_t        *glinebufp; /* 候補一覧のある一行を表示するための文字
+  cannawc        *glinebufp; /* 候補一覧のある一行を表示するための文字
 				列へのポインタ */
   kouhoinfo      *kouhoifp;  /* 候補一覧関係の情報を格納しておく構造体
 				へのポインタ */
@@ -434,7 +426,7 @@ typedef struct _foirchiranContextRec {
   mode_context    next;
 
   int            curIkouho;  /* カレント候補 */
-  wchar_t        **allkouho; /* RkGetKanjiListで得られる文字列を配列にして
+  cannawc        **allkouho; /* RkGetKanjiListで得られる文字列を配列にして
 				とっておくところ */
   menustruct     *table;  /* 文字列と関数のテーブル */
   int            *prevcurp;  /* 前のカレント候補 */
@@ -458,11 +450,11 @@ typedef struct _tourokuContextRec {
   struct _kanjiMode *prevMode;	/* １つ前のモード */
   mode_context    next;
 
-  wchar_t        genbuf[ROMEBUFSIZE];
-  wchar_t        qbuf[ROMEBUFSIZE];
-  wchar_t        tango_buffer[ROMEBUFSIZE];
+  cannawc        genbuf[ROMEBUFSIZE];
+  cannawc        qbuf[ROMEBUFSIZE];
+  cannawc        tango_buffer[ROMEBUFSIZE];
   int            tango_len;  /* 単語登録の単語の文字列の長さ */
-  wchar_t        yomi_buffer[ROMEBUFSIZE];
+  cannawc        yomi_buffer[ROMEBUFSIZE];
   int            yomi_len;   /* 単語登録の読みの文字列の長さ */
   int            curHinshi;  /* 品詞の選択 */
   int            workDic;    /* 作業用の辞書 */
@@ -471,9 +463,9 @@ typedef struct _tourokuContextRec {
   deldicinfo     *workDic3;  /* 単語削除する辞書 */
   int            nworkDic3;  /* 単語削除する辞書の数 */
   struct dicname *newDic;    /* 追加する辞書 */
-  wchar_t        hcode[INDPHLENGTH];  /* 単語登録の品詞 */
+  cannawc        hcode[INDPHLENGTH];  /* 単語登録の品詞 */
   int            katsuyou;   /* 単語登録の動詞の活用形 */
-  wchar_t        **udic;     /* 単語登録できる辞書 (辞書名) */
+  cannawc        **udic;     /* 単語登録できる辞書 (辞書名) */
   int            nudic;      /* 単語登録できる辞書の数 */
   int            delContext; /* 単語削除で１つの辞書をマウントする */
 } tourokuContextRec, *tourokuContext;
@@ -495,7 +487,7 @@ typedef struct _tanContextRec {
   BYTE		  allowedChars;		/* see jrkanji.h */
   BYTE		  henkanInhibition;	/* see below */
 
-  wchar_t *kanji, *yomi, *roma;
+  cannawc *kanji, *yomi, *roma;
   BYTE *kAttr, *rAttr;
 } tanContextRec, *tanContext;
 
@@ -509,7 +501,7 @@ struct moreTodo {
 
 struct ModeNameRecs {
   int           alloc;
-  wchar_t       *name;
+  cannawc       *name;
 };
 
 extern struct ModeNameRecs ModeNames[];
@@ -543,7 +535,7 @@ typedef struct {
 typedef struct _uiContext {
 
   /* XLookupKanjiStringのパラメタ */
-  wchar_t        *buffer_return;
+  cannawc        *buffer_return;
   int            n_buffer;
   wcKanjiStatus    *kanji_status_return;
 
@@ -564,14 +556,14 @@ typedef struct _uiContext {
   char           curkeisen;	 /* カレント記号(罫線) */
   short          curbushu;       /* カレント部首名 */
   int            ncolumns;	 /* 一行のコラム数、候補一覧の時に用いられる */
-  wchar_t        genbuf[ROMEBUFSIZE];	/* 汎用バッファ */
+  cannawc        genbuf[ROMEBUFSIZE];	/* 汎用バッファ */
   short          strokecounter;  /* キーストロークのカウンタ
 				    ローマ字モードでクリアされる */
   wcKanjiAttributeInternal *attr;
 
   /* リストコールバック関連 */
   char           *client_data;   /* アプリケーション用データ */
-  int            (*list_func)(char *, int, wchar_t **, int, int *);
+  int            (*list_func)(char *, int, cannawc **, int, int *);
   jrEUCListCallbackStruct elistcb; /* EUCの場合の実体(旧wcも兼用) */
                  /* リストコールバック関数 */
   /* その他 */
@@ -771,14 +763,14 @@ typedef struct {
 /* ローマ字かな変換を補足するキーと文字の変換テーブル */
 
 typedef struct {
-  wchar_t	key;		/* キー */
-  wchar_t       xkey;
+  cannawc	key;		/* キー */
+  cannawc       xkey;
   int		groupid;	/* グループid */
   int           ncand;          /* 候補の数 */
-  wchar_t       **cand;         /* 候補の配列 */
-  wchar_t	*fullword;	/* 候補列 (候補1@候補2@...候補n@@) */
+  cannawc       **cand;         /* 候補の配列 */
+  cannawc	*fullword;	/* 候補列 (候補1@候補2@...候補n@@) */
 #ifdef WIN_CANLISP
-  int		fullwordsize;	/* sizeof fullword by wchar_t unit */
+  int		fullwordsize;	/* sizeof fullword by cannawc unit */
 #endif
 } keySupplement;
 
@@ -804,7 +796,7 @@ extern keySupplement keysup[];
 typedef struct _extra_func {
   int  		fnum;		/* 関数番号 */
   int		keyword;	/* 新しいモードが定義されたキーワード */
-  wchar_t	*display_name;	/* モード表示名 */
+  cannawc	*display_name;	/* モード表示名 */
   union {
     newmode 	*modeptr;	/* defmode に対応する構造体 */
     kigoIchiran	*kigoptr;	/* defselection に対応する構造体 */
@@ -912,11 +904,11 @@ struct map;
 /* RKkana.c */
 extern int RkCvtNone(unsigned char *, int, unsigned char *, int);
 extern int RkCvtEuc(unsigned char *, int, unsigned char *, int);
-extern int RkwCvtNone(wchar_t *, int, wchar_t *, int);
-extern int RkwCvtHan(wchar_t *, int, wchar_t *, int);
-extern int RkwCvtHira(wchar_t *, int, wchar_t *, int);
-extern int RkwCvtKana(wchar_t *, int, wchar_t *, int);
-extern int RkwCvtZen(wchar_t *, int, wchar_t *, int);
+extern int RkwCvtNone(cannawc *, int, cannawc *, int);
+extern int RkwCvtHan(cannawc *, int, cannawc *, int);
+extern int RkwCvtHira(cannawc *, int, cannawc *, int);
+extern int RkwCvtKana(cannawc *, int, cannawc *, int);
+extern int RkwCvtZen(cannawc *, int, cannawc *, int);
 
 /* bunsetsu.c */
 extern int enterAdjustMode(uiContext, yomiContext);
@@ -951,7 +943,7 @@ extern int searchfunc(uiContext, KanjiMode, int, int, int);
 extern int CYsearchfunc(uiContext, KanjiMode, int, int, int);
 
 /* ebind.c */
-extern int EUCListCallback(char *, int, wchar_t **, int, int *);
+extern int EUCListCallback(char *, int, cannawc **, int, int *);
 extern int XKanjiControl2(unsigned int, unsigned int, unsigned int, BYTE *);
 
 /* empty.c */
@@ -977,7 +969,7 @@ extern char *RkGetServerEngine(void);
 extern void close_engine(void);
 
 /* hex.c */
-extern int cvtAsHex(uiContext, wchar_t *, wchar_t *, int);
+extern int cvtAsHex(uiContext, cannawc *, cannawc *, int);
 extern int convertAsHex(uiContext);
 extern int HexMode(uiContext);
 
@@ -988,7 +980,7 @@ extern void freeTanContext(tanContext);
 extern yomiContext newFilledYomiContext(mode_context, KanjiMode);
 extern int TanBubunMuhenkan(uiContext);
 extern int prepareHenkanMode(uiContext);
-extern int doHenkan(uiContext, int, wchar_t *);
+extern int doHenkan(uiContext, int, cannawc *);
 extern int TanNop(uiContext);
 extern int TanForwardBunsetsu(uiContext);
 extern int TanBackwardBunsetsu(uiContext);
@@ -1025,11 +1017,11 @@ extern int TbEndOfLine(uiContext);
 extern int initIchiran(void);
 extern int allocIchiranBuf(uiContext);
 extern ichiranContext newIchiranContext(void);
-extern wchar_t **getIchiranList(int, int *, int *);
+extern cannawc **getIchiranList(int, int *, int *);
 extern void makeGlineStatus(uiContext);
 extern void freeIchiranBuf(ichiranContext);
-extern void freeGetIchiranList(wchar_t **);
-extern int selectOne(uiContext, wchar_t **, int *, int, int, unsigned, int, int,
+extern void freeGetIchiranList(cannawc **);
+extern int selectOne(uiContext, cannawc **, int *, int, int, unsigned, int, int,
        canna_callback_t, canna_callback_t, canna_callback_t,canna_callback_t);
 extern int tanKouhoIchiran(uiContext, int);
 extern int IchiranQuit(uiContext);
@@ -1048,7 +1040,7 @@ extern void leaveJishuMode(uiContext, yomiContext);
 
 /* jrbind.c */
 extern int kanjiControl(int, uiContext, caddr_t);
-extern int XwcLookupKanji2(unsigned int, unsigned int, wchar_t *, int,
+extern int XwcLookupKanji2(unsigned int, unsigned int, cannawc *, int,
                                 int, int, wcKanjiStatus *);
 extern int XwcKanjiControl2(unsigned int, unsigned int, unsigned int, BYTE *);
 extern struct callback *pushCallback(uiContext, mode_context,
@@ -1101,7 +1093,7 @@ extern void resetModeNames(void);
 extern int JapaneseMode(uiContext);
 extern int AlphaMode(uiContext);
 extern int HenkanNyuryokuMode(uiContext);
-extern int queryMode(uiContext, wchar_t *);
+extern int queryMode(uiContext, cannawc *);
 extern int changeModeName(int, char *);
 
 /* multi.c */
@@ -1109,7 +1101,7 @@ extern int UseOtherKeymap(uiContext);
 
 /* obind.c */
 #if SUPPORT_OLD_WCHAR
-extern int owcListCallback(char *, int, wchar_t **, int, int *);
+extern int owcListCallback(char *, int, cannawc **, int, int *);
 #endif
 
 /* parse.c */
@@ -1131,26 +1123,26 @@ extern void makeYomiReturnStruct(uiContext);
 extern int RomkanaInit(void);
 extern void RomkanaFin(void);
 extern yomiContext
-  newYomiContext(wchar_t *, int, int, int, int, int),
-  GetKanjiString(uiContext, wchar_t *, int, int, int, int, int,
+  newYomiContext(cannawc *, int, int, int, int, int),
+  GetKanjiString(uiContext, cannawc *, int, int, int, int, int,
 		      canna_callback_t, canna_callback_t, canna_callback_t);
 extern void popYomiMode(uiContext);
 extern void removeCurrentBunsetsu(uiContext, tanContext);
 extern int YomiInsert(uiContext);
-extern int findSup(wchar_t);
-extern void moveStrings(wchar_t *, BYTE *, int, int, int);
-extern int RomajiFlushYomi(uiContext, wchar_t *, int);
+extern int findSup(cannawc);
+extern void moveStrings(cannawc *, BYTE *, int, int, int);
+extern int RomajiFlushYomi(uiContext, cannawc *, int);
 extern void restoreFlags(yomiContext);
-extern int xString(wchar_t *, int, wchar_t *, wchar_t *);
+extern int xString(cannawc *, int, cannawc *, cannawc *);
 extern int appendTan2Yomi(tanContext, yomiContext);
 extern void doMuhenkan(uiContext, yomiContext);
-extern int doKakutei(uiContext, tanContext, tanContext, wchar_t *, wchar_t *, yomiContext *);
+extern int doKakutei(uiContext, tanContext, tanContext, cannawc *, cannawc *, yomiContext *);
 extern int cutOffLeftSide(uiContext, yomiContext, int);
 extern int YomiKakutei(uiContext);
 extern void clearYomiContext(yomiContext);
 extern void RomajiClearYomi(uiContext);
 extern int YomiExit(uiContext, int);
-extern void RomajiStoreYomi(uiContext, wchar_t *, wchar_t *);
+extern void RomajiStoreYomi(uiContext, cannawc *, cannawc *);
 extern int KanaDeletePrevious(uiContext);
 extern int alphaMode(uiContext);
 extern int YomiQuotedInsert(uiContext);
@@ -1191,8 +1183,8 @@ extern int showmenu(uiContext, menustruct *);
 extern int dicTouroku(uiContext);
 extern int initHinshiTable(void);
 extern int dicTourokuTango(uiContext, canna_callback_t);
-extern int dicTourokuControl(uiContext, wchar_t *, canna_callback_t);
-extern wchar_t **getUserDicName(uiContext);
+extern int dicTourokuControl(uiContext, cannawc *, canna_callback_t);
+extern cannawc **getUserDicName(uiContext);
 extern void popTourokuMode(uiContext);
 extern void clearYomi(uiContext);
 extern int getTourokuContext(uiContext);
@@ -1221,7 +1213,7 @@ extern void popMountMode(uiContext);
 
 /* onoff.c */
 extern int initOnoffTable(void);
-extern int selectOnOff(uiContext, wchar_t **, int *, int, int, int,
+extern int selectOnOff(uiContext, cannawc **, int *, int, int, int,
        unsigned char *, canna_callback_t, canna_callback_t,
        canna_callback_t, canna_callback_t);
 
@@ -1229,7 +1221,7 @@ extern int selectOnOff(uiContext, wchar_t **, int *, int, int, int,
 extern int initUlKigoTable(void);
 extern int initUlKeisenTable(void);
 extern int uuKigoGeneralExitCatch(uiContext, int, mode_context);
-extern int uuKigoMake(uiContext, wchar_t **, int, int, int, canna_callback_t,
+extern int uuKigoMake(uiContext, cannawc **, int, int, int, canna_callback_t,
        int *);
 extern int kigoRussia(uiContext);
 extern int kigoGreek(uiContext);
@@ -1244,40 +1236,40 @@ extern void CannaBeep(void);
 extern int checkGLineLen(uiContext);
 extern int NothingChangedWithBeep(uiContext);
 extern int NothingForGLineWithBeep(uiContext);
-extern int extractTanString(tanContext, wchar_t *, wchar_t *);
-extern int extractTanYomi(tanContext, wchar_t *, wchar_t *);
-extern int extractTanRomaji(tanContext, wchar_t *, wchar_t *);
-extern int extractJishuString(yomiContext, wchar_t *, wchar_t *, wchar_t **, wchar_t **);
+extern int extractTanString(tanContext, cannawc *, cannawc *);
+extern int extractTanYomi(tanContext, cannawc *, cannawc *);
+extern int extractTanRomaji(tanContext, cannawc *, cannawc *);
+extern int extractJishuString(yomiContext, cannawc *, cannawc *, cannawc **, cannawc **);
 extern void makeKanjiStatusReturn(uiContext, yomiContext);
-extern void makeGLineMessage(uiContext, wchar_t *, int);
+extern void makeGLineMessage(uiContext, cannawc *, int);
 extern void makeGLineMessageFromString(uiContext, char *);
-extern int setWStrings(wchar_t **, char **, int);
+extern int setWStrings(cannawc **, char **, int);
 extern int NoMoreMemory(void);
 extern int GLineNGReturn(uiContext);
 extern int GLineNGReturnFI(uiContext);
 extern int GLineNGReturnTK(uiContext);
-extern int WStrlen(wchar_t *);
-extern wchar_t *WStrcpy(wchar_t *, wchar_t *);
-extern wchar_t *WStrncpy(wchar_t *, wchar_t *, int);
-extern wchar_t *WStraddbcpy(wchar_t *, wchar_t *, int);
-extern wchar_t *WStrcat(wchar_t *, wchar_t *);
-extern int WStrcmp(wchar_t *, wchar_t *);
-extern int WStrncmp(wchar_t *, wchar_t *, int);
-extern int WWhatGPlain(wchar_t);
-extern int WIsG0(wchar_t), WIsG1(wchar_t);
-extern int WIsG2(wchar_t), WIsG3(wchar_t);
-extern void EWStrcat(wchar_t *, char *);
-extern int CANNA_mbstowcs(wchar_t *, char *, int);
-extern int CNvW2E(wchar_t *, int, char *, int);
-extern int CANNA_wcstombs(char *, wchar_t *, int);
+extern int WStrlen(cannawc *);
+extern cannawc *WStrcpy(cannawc *, cannawc *);
+extern cannawc *WStrncpy(cannawc *, cannawc *, int);
+extern cannawc *WStraddbcpy(cannawc *, cannawc *, int);
+extern cannawc *WStrcat(cannawc *, cannawc *);
+extern int WStrcmp(cannawc *, cannawc *);
+extern int WStrncmp(cannawc *, cannawc *, int);
+extern int WWhatGPlain(cannawc);
+extern int WIsG0(cannawc), WIsG1(cannawc);
+extern int WIsG2(cannawc), WIsG3(cannawc);
+extern void EWStrcat(cannawc *, char *);
+extern int CANNA_mbstowcs(cannawc *, char *, int);
+extern int CNvW2E(cannawc *, int, char *, int);
+extern int CANNA_wcstombs(char *, cannawc *, int);
 extern int WStringOpen(void);
-extern wchar_t *WString(char *);
+extern cannawc *WString(char *);
 extern void WStringClose(void);
-extern int WSfree(wchar_t *);
-extern void generalReplace(wchar_t *, BYTE *, int *, int *, int *, int, wchar_t *, int, int);
-extern int WToupper(wchar_t);
-extern int WTolower(wchar_t);
-extern wchar_t key2wchar(int, int *);
+extern int WSfree(cannawc *);
+extern void generalReplace(cannawc *, BYTE *, int *, int *, int *, int, cannawc *, int, int);
+extern int WToupper(cannawc);
+extern int WTolower(cannawc);
+extern cannawc key2wchar(int, int *);
 extern int confirmContext(uiContext, yomiContext);
 extern int abandonContext(uiContext, yomiContext);
 extern int makeRkError(uiContext, char *);
@@ -1296,11 +1288,4 @@ extern void prepare_autodic(void);
 
 #endif /* _UTIL_FUNCTIONS_DEF_ */
 
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/
 #endif /* !_CANNA_H_ */

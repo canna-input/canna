@@ -25,13 +25,6 @@
 #include	<errno.h>
 #include "canna.h"
 
-/*********************************************************************
- *                      wchar_t replace begin                        *
- *********************************************************************/
-#ifdef wchar_t
-# error "wchar_t is already defined"
-#endif
-#define wchar_t cannawc
 
 static int serverChangeDo(uiContext, int);
 
@@ -75,13 +68,13 @@ uuServerChangeEveryTimeCatch(uiContext d, int retval, mode_context env)
 {
   int len, echoLen, revPos;
   static int lmachinename;
-  static wchar_t *wmachinename;
+  static cannawc *wmachinename;
 
   if (!wmachinename) {
-    wchar_t xxx[30]; /* 30 ってのは "マシン名?[" よりは長いべということ */
+    cannawc xxx[30]; /* 30 ってのは "マシン名?[" よりは長いべということ */
     lmachinename = MBstowcs(xxx, "\245\336\245\267\245\363\314\276?[", 30);
                               /* マシン名 */
-    wmachinename = (wchar_t *)malloc((lmachinename + 1)* sizeof(wchar_t));
+    wmachinename = (cannawc *)malloc((lmachinename + 1)* sizeof(cannawc));
     if (!wmachinename) {
       return -1;
     }
@@ -102,7 +95,7 @@ uuServerChangeEveryTimeCatch(uiContext d, int retval, mode_context env)
   WStrncpy(d->genbuf, wmachinename, lmachinename);
   revPos = len = lmachinename;
   len += echoLen;
-  d->genbuf[len++] = (wchar_t)']';
+  d->genbuf[len++] = (cannawc)']';
 
   d->kanji_status_return->gline.line = d->genbuf;
   d->kanji_status_return->gline.length = len;
@@ -147,7 +140,7 @@ int
 serverChange(uiContext d)
 {
   int retval = 0;
-  wchar_t *w;
+  cannawc *w;
   yomiContext yc = (yomiContext)d->modec;
 
 #ifndef STANDALONE
@@ -156,7 +149,7 @@ serverChange(uiContext d)
   }    
   d->status = 0;
 
-  if ((yc = GetKanjiString(d, (wchar_t *)NULL, 0,
+  if ((yc = GetKanjiString(d, (cannawc *)NULL, 0,
 		     CANNA_ONLY_ASCII,
 		     (int)CANNA_YOMI_CHGMODE_INHIBITTED,
 		     (int)CANNA_YOMI_END_IF_KAKUTEI,
@@ -171,8 +164,8 @@ serverChange(uiContext d)
   if(defaultContext != -1) {
     char *servname;
     servname = RkwGetServerName();
-    if (servname && (w = WString(servname)) != (wchar_t *)0) {
-      RomajiStoreYomi(d, w, (wchar_t *)0);
+    if (servname && (w = WString(servname)) != (cannawc *)0) {
+      RomajiStoreYomi(d, w, (cannawc *)0);
       WSfree(w);
       yc->kRStartp = yc->kCurs = 0;
       yc->rStartp = yc->rCurs = 0;
@@ -190,9 +183,9 @@ serverChange(uiContext d)
 static int
 serverChangeDo(uiContext d, int len)
 {
-/* wchar_t で良いか？ 256 で良いか？ */
-  wchar_t newServerName[256];
-  wchar_t w1[512];
+/* cannawc で良いか？ 256 で良いか？ */
+  cannawc newServerName[256];
+  cannawc w1[512];
   char tmpServName[256];
   char *p;
 
@@ -243,8 +236,8 @@ serverChangeDo(uiContext d, int len)
 
   MBstowcs(w1, " \244\316\244\253\244\312\264\301\273\372\312\321\264\271\245\265\241\274\245\320\244\313\300\334\302\263\244\267\244\336\244\267\244\277", 512);
               /* のかな漢字変換サーバに接続しました */
-  WStrcpy((wchar_t *)d->genbuf, (wchar_t *)newServerName);
-  WStrcat((wchar_t *)d->genbuf, (wchar_t *)w1);
+  WStrcpy((cannawc *)d->genbuf, (cannawc *)newServerName);
+  WStrcat((cannawc *)d->genbuf, (cannawc *)w1);
 
   makeGLineMessage(d, d->genbuf, WStrlen(d->genbuf));
   killmenu(d);
@@ -255,11 +248,3 @@ serverChangeDo(uiContext d, int len)
 
 #endif /* STANDALONE */
 #endif /* NO_EXTEND_MENU */
-
-#ifndef wchar_t
-# error "wchar_t is already undefined"
-#endif
-#undef wchar_t
-/*********************************************************************
- *                       wchar_t replace end                         *
- *********************************************************************/
